@@ -1,6 +1,10 @@
 # UniOvi Campus Hub & Auto-Sync
 
-**Demo en vivo:** https://uniovi-campus-hub-demo.vercel.app/
+[![CI](https://github.com/nunoescu/uniovi-campus-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/nunoescu/uniovi-campus-hub/actions/workflows/ci.yml)
+[![Demo en vivo](https://img.shields.io/badge/demo-Vercel-000000?logo=vercel)](https://uniovi-campus-hub-demo.vercel.app/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Demo en vivo (1.º curso · 60 ECTS ficticios):** https://uniovi-campus-hub-demo.vercel.app/
 
 Aplicación web estática (SPA sin frameworks pesados) + conjunto de scripts de sincronización local para gestionar un grado universitario completo: horario semanal/mensual con detección de solapamientos, calculadora de evaluación continua, calendario de entregas exportable a `.ics`, catálogo de apuntes y sincronización en la nube con Supabase.
 
@@ -42,6 +46,9 @@ Aplicación web estática (SPA sin frameworks pesados) + conjunto de scripts de 
 ## Tests
 
 ```bash
-node --check web/dist/*.js
-python3 -m py_compile sync/*.py
+# Tests de la aplicación web (Node >= 20)
+cd web && node --test tests/*.test.cjs
+
+# Tests de los scripts de sincronización (Python 3)
+cd sync && python3 -m unittest discover -s . -p "test_*.py" -v
 ```

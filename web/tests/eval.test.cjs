@@ -147,23 +147,22 @@ test('hub backup validation preserves evaluations correctly', () => {
   assert.equal(validated.evaluations['01'].components[0].score, 7.5);
 });
 
-test('computeAcademicSummary computes official recognized subjects and dynamic progress accurately', () => {
+test('computeAcademicSummary computes 1st-year demo progress and completed averages accurately', () => {
   const baseSummary = E.computeAcademicSummary(D.subjects, D.recognition, {}, D.degreeTotalCredits);
   assert.equal(baseSummary.totalDegreeCredits, 240);
-  assert.equal(baseSummary.recognizedCredits, 36);
+  assert.equal(baseSummary.recognizedCredits, 0);
   assert.equal(baseSummary.passedCurrentCredits, 0);
-  assert.equal(baseSummary.passedCredits, 36);
-  assert.equal(baseSummary.activeEnrolledCredits, 84);
-  assert.equal(baseSummary.degreePercentage, 15);
-  assert.equal(baseSummary.projectedCredits, 120);
-  assert.equal(baseSummary.projectedPercentage, 50);
-  assert.equal(baseSummary.passedSubjectsCount, 5);
-  assert.equal(baseSummary.weightedAverage, 6.13);
-  assert.equal(baseSummary.simpleAverage, 6.33);
+  assert.equal(baseSummary.passedCredits, 0);
+  assert.equal(baseSummary.activeEnrolledCredits, 60);
+  assert.equal(baseSummary.degreePercentage, 0);
+  assert.equal(baseSummary.projectedCredits, 60);
+  assert.equal(baseSummary.projectedPercentage, 25);
+  assert.equal(baseSummary.passedSubjectsCount, 0);
+  assert.equal(baseSummary.weightedAverage, null);
 
   // In-progress subject with partial/simulated grades MUST NOT affect averages until completed: true
   const evalsInProgress = E.cleanEvaluations({
-    '01': {
+    '03': {
       completed: false,
       components: [
         { id: 'exam', name: 'Examen final', weight: 70, score: 10 },
@@ -172,29 +171,23 @@ test('computeAcademicSummary computes official recognized subjects and dynamic p
     }
   });
   const inProgressSummary = E.computeAcademicSummary(D.subjects, D.recognition, evalsInProgress, D.degreeTotalCredits);
-  assert.equal(inProgressSummary.passedCredits, 36);
-  assert.equal(inProgressSummary.weightedAverage, 6.13);
-  assert.equal(inProgressSummary.simpleAverage, 6.33);
+  assert.equal(inProgressSummary.passedCredits, 0);
   assert.equal(inProgressSummary.courseWeightedAverage, null);
-  assert.equal(inProgressSummary.combinedWeightedAverage, 6.13);
 
-  // Now simulate passing subject '01' (Álgebra Lineal, 6 ECTS) with a 9.0 override
+  // Simulate passing subject '03' (Álgebra Lineal, 6 ECTS) with 9.0
   const evalsWithPassed = E.cleanEvaluations({
-    '01': { completed: true, finalGradeOverride: 9.0, components: [] },
-    'R1': { completed: true, finalGradeOverride: 5.15, components: [] }
+    '03': { completed: true, finalGradeOverride: 9.0, components: [] }
   });
-  assert.equal(evalsWithPassed['01'].completed, true);
-  assert.equal(evalsWithPassed['01'].finalGradeOverride, 9.0);
-  assert.equal(evalsWithPassed['R1'].finalGradeOverride, 5.15);
+  assert.equal(evalsWithPassed['03'].completed, true);
+  assert.equal(evalsWithPassed['03'].finalGradeOverride, 9.0);
 
   const updatedSummary = E.computeAcademicSummary(D.subjects, D.recognition, evalsWithPassed, D.degreeTotalCredits);
   assert.equal(updatedSummary.passedCurrentCredits, 6);
-  assert.equal(updatedSummary.passedCredits, 42);
-  assert.equal(updatedSummary.activeEnrolledCredits, 78);
-  assert.equal(updatedSummary.degreePercentage, 17.5);
-  assert.equal(updatedSummary.passedSubjectsCount, 6);
-  // Weighted average: (220.8 + 6 * 9.0) / 42 = 274.8 / 42 = 6.5428... => 6.54
-  assert.equal(updatedSummary.weightedAverage, 6.54);
+  assert.equal(updatedSummary.passedCredits, 6);
+  assert.equal(updatedSummary.activeEnrolledCredits, 54);
+  assert.equal(updatedSummary.degreePercentage, 2.5);
+  assert.equal(updatedSummary.passedSubjectsCount, 1);
+  assert.equal(updatedSummary.weightedAverage, 9.0);
   assert.equal(updatedSummary.courseWeightedAverage, 9.0);
 });
 

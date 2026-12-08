@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check JS syntax & run web unit tests
+        run: |
+          for f in web/dist/*.js; do node --check "$f"; done
+          cd web && node --test tests/*.test.cjs
+
+      - name: Check Python syntax & run sync unit tests
+        run: |
+          python3 -m py_compile sync/*.py
+          cd sync && python3 -m unittest discover -s . -p "test_*.py" -v

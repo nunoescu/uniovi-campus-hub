@@ -12,7 +12,8 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qs, unquote
 from catalogo import ROOT, catalog, import_scan, atomic_json, get_campus_dir, get_calendario_dir
 
-DIST=get_calendario_dir()/'dist'
+_REPO_WEB_DIST=Path(__file__).resolve().parent.parent/'web'/'dist'
+DIST=_REPO_WEB_DIST if _REPO_WEB_DIST.exists() else get_calendario_dir()/'dist'
 TOKEN=secrets.token_urlsafe(32)
 PORT=int(os.environ.get('UNIOVI_PORT','4174'))
 BUSY=threading.Lock()
