@@ -1,0 +1,30 @@
+# Datos personales, credenciales y cachés locales
+.env
+.env.*
+!.env.example
+web/dist/supabase-config.js
+web/dist/plazos.ics
+web/dist/2026-2027/
+web/dist/Horarios/
+web/dist/Traslado/
+
+# Cachés y logs del sincronizador
+sync/lotes/
+sync/catalogo.json
+sync/catalogo_goodnotes.json
+sync/catalogo_wuolah.json
+sync/ultima_revision.json
+sync/ultimo_outlook.json
+sync/servidor.log
+sync/__pycache__/
+
+# Sistema y herramientas
+.DS_Store
+.vercel/
+.openai/
+node_modules/
+__pycache__/
+*.pyc
+*.xls
+*.xlsx
+*.pdf

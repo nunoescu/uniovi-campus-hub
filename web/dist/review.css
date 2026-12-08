@@ -1,0 +1,673 @@
+.review-trigger {
+  border-color: var(--primary);
+  color: var(--primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  min-height: 38px;
+}
+
+.outlook-trigger {
+  border-color: #0078d4;
+  color: #0078d4;
+  font-size: 13.5px;
+  font-weight: 600;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.outlook-trigger:hover {
+  border-color: #005a9e;
+  background: #f0f8ff;
+}
+
+.review-card {
+  width: min(680px, calc(100vw - 28px));
+  max-height: calc(100dvh - 28px);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--primary);
+  border-radius: 20px;
+  padding: 24px;
+  color: var(--ink);
+  background: #ffffff;
+  overflow: auto;
+  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
+}
+
+.outlook-card {
+  width: min(880px, calc(100vw - 28px));
+  border-top: 4px solid #0078d4 !important;
+  padding: 24px;
+}
+
+.review-card::backdrop {
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(3px);
+}
+
+.dialog-title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.dialog-icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.dialog-icon-badge.campus {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+.dialog-icon-badge.outlook {
+  background: #f0f8ff;
+  border: 1px solid #bae6fd;
+}
+
+.outlook-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.outlook-account-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.outlook-engine-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+.outlook-engine-pill.is-online {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+
+.review-date {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 4px 0 0;
+}
+
+.review-body {
+  font-size: 14.5px;
+  line-height: 1.55;
+  margin-top: 16px;
+}
+
+/* Progress & Checklist in Review Dialog */
+.review-progress-box {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+.review-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+}
+.review-exclusion-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #b45309;
+  background: #fef3c7;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+.review-progress-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+.review-progress-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #0066ff, #0ea5e9);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.review-checks {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+.review-check-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.review-check-row:hover {
+  border-color: #93c5fd;
+  background: #f8fafc;
+}
+.review-check-row:has(input:checked) {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+.review-check-row input {
+  width: 19px;
+  height: 19px;
+  margin-top: 2px;
+  accent-color: var(--primary);
+  flex-shrink: 0;
+}
+.review-check-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.review-check-text strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+.review-check-text small {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.review-notes-label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 14px;
+}
+.review-card textarea {
+  width: 100%;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.review-actions .button {
+  white-space: nowrap;
+}
+.review-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================================================
+   OUTLOOK MODAL DASHBOARD
+   ========================================================================= */
+.outlook-bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.outlook-kpi-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.outlook-kpi-card.blue {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border-color: #bae6fd;
+}
+.outlook-kpi-card.emerald {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border-color: #a7f3d0;
+}
+.outlook-kpi-card.slate {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-color: #cbd5e1;
+}
+.outlook-kpi-card .kpi-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #475569;
+}
+.outlook-kpi-card .kpi-main {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.15;
+}
+.outlook-kpi-card .kpi-main span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+.outlook-kpi-card p {
+  margin: 0;
+  font-size: 12px;
+  color: #475569;
+}
+
+.outlook-toolbar-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  background: #f8fafc;
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.outlook-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.outlook-scan-btn {
+  background: #0078d4 !important;
+  border-color: #0078d4 !important;
+  color: #ffffff !important;
+}
+.outlook-scan-btn:hover:not(:disabled) {
+  background: #005a9e !important;
+}
+
+.outlook-status-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.outlook-status-banner.is-scanning {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+.outlook-status-banner.is-ready {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+.outlook-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.outlook-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.outlook-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.outlook-filter-pill {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.outlook-filter-pill:hover {
+  border-color: #0078d4;
+  color: #0078d4;
+}
+.outlook-filter-pill[aria-pressed="true"] {
+  background: #0078d4;
+  border-color: #0078d4;
+  color: #ffffff;
+}
+
+.outlook-search-input {
+  flex: 1 1 220px;
+  min-width: 200px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 13px;
+  background: #ffffff;
+}
+
+/* Email list & cards */
+.outlook-mail-list {
+  display: grid;
+  gap: 10px;
+  max-height: 410px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.outlook-mail-card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid #94a3b8;
+  border-radius: 14px;
+  background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.outlook-mail-card:hover {
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+}
+.outlook-mail-card.cat-docencia {
+  border-left-color: #0066ff;
+}
+.outlook-mail-card.cat-secretaria {
+  border-left-color: #059669;
+}
+.outlook-mail-card.cat-facultad {
+  border-left-color: #7c3aed;
+}
+.outlook-mail-card.cat-duo {
+  border-left-color: #94a3b8;
+  opacity: 0.88;
+}
+.outlook-mail-card.is-unread {
+  background: #f8fbff;
+}
+
+.outlook-mail-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.outlook-mail-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.outlook-mail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.outlook-mail-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.outlook-unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #0078d4;
+}
+
+.outlook-cat-pill,
+.outlook-sub-pill,
+.outlook-excl-pill,
+.outlook-attach-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+.outlook-cat-pill.cat-docencia {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+.outlook-cat-pill.cat-secretaria {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+.outlook-cat-pill.cat-facultad {
+  background: #f5f3ff;
+  color: #6d28d9;
+  border-color: #ddd6fe;
+}
+.outlook-cat-pill.cat-duo {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #cbd5e1;
+}
+.outlook-excl-pill {
+  background: #fef3c7;
+  color: #b45309;
+  border-color: #fde68a;
+}
+.outlook-attach-pill {
+  background: #f8fafc;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.outlook-mail-date {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.outlook-mail-sender {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 2px;
+}
+
+.outlook-mail-subject {
+  margin: 0 0 4px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.outlook-mail-preview {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.outlook-mail-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.outlook-task-added {
+  font-size: 12px;
+  font-weight: 700;
+  color: #047857;
+  background: #ecfdf5;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.outlook-open-mail {
+  font-size: 12.5px;
+}
+
+.outlook-empty-state {
+  text-align: center;
+  padding: 28px 16px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  color: var(--muted);
+}
+
+.outlook-milestones-box {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f8fafc;
+  padding: 10px 14px;
+}
+.outlook-milestones-box summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+.outlook-milestones-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.outlook-milestone-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+.outlook-milestone-date {
+  font-weight: 700;
+  color: #0369a1;
+  background: #e0f2fe;
+  padding: 2px 8px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.outlook-milestone-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.outlook-milestone-info small {
+  margin: 0;
+  font-size: 11.5px;
+}
+.outlook-milestone-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #047857;
+  background: #ecfdf5;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.outlook-footer-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.outlook-footer-note small {
+  margin: 0;
+  flex: 1;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .topbar .year-pill,
+  .topbar .local-label,
+  .topbar-btn-text {
+    display: none !important;
+  }
+  .topbar-right {
+    gap: 6px;
+  }
+  .review-trigger,
+  .outlook-trigger {
+    padding: 0 10px !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    font-size: 14px !important;
+    justify-content: center;
+    border-radius: 8px;
+  }
+}
+
+@media (max-width: 760px) {
+  .review-card,
+  .outlook-card {
+    padding: 16px;
+    max-height: calc(100dvh - 24px);
+    width: min(100vw - 20px, 680px);
+  }
+  .outlook-bento {
+    grid-template-columns: 1fr;
+  }
+  .review-actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media print {
+  .review-card,
+  .review-trigger,
+  .outlook-trigger,
+  .outlook-card {
+    display: none !important;
+  }
+}
