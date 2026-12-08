@@ -4,6 +4,7 @@ import mimetypes
 import os
 import re
 import secrets
+import shutil
 import subprocess
 import sys
 import threading
@@ -88,9 +89,19 @@ def sync_firefox_cookies():
     except Exception:
         pass
 
+def _find_playwright_pkg():
+    repo_pw = Path(__file__).resolve().parent.parent / 'node_modules' / 'playwright' / 'package.json'
+    if repo_pw.exists():
+        return repo_pw.parent
+    npx_pkgs = list((Path.home() / '.npm' / '_npx').glob('*/node_modules/playwright/package.json'))
+    return npx_pkgs[-1].parent if npx_pkgs else None
+
 def deploy_web_async():
+    vercel_bin = shutil.which('vercel')
+    if not vercel_bin:
+        return
     threading.Thread(
-        target=lambda: subprocess.run(['/opt/homebrew/bin/vercel', '--prod', '--yes'], cwd=str(DIST.parent), capture_output=True, timeout=120),
+        target=lambda: subprocess.run([vercel_bin, '--prod', '--yes'], cwd=str(DIST.parent), capture_output=True, timeout=120),
         daemon=True
     ).start()
 
@@ -98,10 +109,11 @@ def scan(login=False):
     try:
         sync_firefox_cookies()
         atomic_json(get_campus_dir()/'catalogo.json',catalog())
-        packages=list(Path.home() / '.npm' / '_npx'.glob('*/node_modules/playwright/package.json'))
-        if not packages:
-            raise ValueError('No se encuentra Playwright instalado. Revisa el conector del campus.')
-        result=subprocess.run(['/opt/homebrew/bin/node',str(get_campus_dir()/'revisar_campus.cjs'),str(packages[-1].parent)]+(['--login'] if login else []),capture_output=True,text=True,timeout=600)
+        pw_dir=_find_playwright_pkg()
+        if not pw_dir:
+            raise ValueError('No se encuentra Playwright instalado. Ejecuta: npm install && npx playwright install firefox')
+        node_bin=shutil.which('node') or 'node'
+        result=subprocess.run([node_bin,str(get_campus_dir()/'revisar_campus.cjs'),str(pw_dir)]+(['--login'] if login else []),capture_output=True,text=True,timeout=600)
         if result.returncode==0:
             if login:
                 STATUS['message']='Sesión iniciada. Pulsa Buscar novedades.'
@@ -130,10 +142,11 @@ def scan(login=False):
 def scan_outlook():
     try:
         sync_firefox_cookies()
-        packages=list(Path.home() / '.npm' / '_npx'.glob('*/node_modules/playwright/package.json'))
-        if not packages:
-            raise ValueError('No se encuentra Playwright instalado.')
-        result=subprocess.run(['/opt/homebrew/bin/node',str(get_campus_dir()/'revisar_outlook.cjs'),str(packages[-1].parent)],capture_output=True,text=True,timeout=120)
+        pw_dir=_find_playwright_pkg()
+        if not pw_dir:
+            raise ValueError('No se encuentra Playwright instalado. Ejecuta: npm install && npx playwright install firefox')
+        node_bin=shutil.which('node') or 'node'
+        result=subprocess.run([node_bin,str(get_campus_dir()/'revisar_outlook.cjs'),str(pw_dir)],capture_output=True,text=True,timeout=120)
         OUTLOOK_STATUS['message']='Buzón de Outlook actualizado.' if result.returncode==0 else 'No se pudo completar el escaneo de Outlook.'
     except Exception as e:
         OUTLOOK_STATUS['message']=str(e)
@@ -238,7 +251,7 @@ class Handler(BaseHTTPRequestHandler):
                     tmp=target.with_suffix('.ics.tmp')
                     tmp.write_text(ics,encoding='utf-8')
                     tmp.replace(target)
-                    threading.Thread(target=lambda:subprocess.run(['/opt/homebrew/bin/vercel','--prod','--yes'],cwd=str(DIST.parent),capture_output=True,timeout=90),daemon=True).start()
+                    deploy_web_async()
                 vercel_webcal=os.environ.get('CAMPUS_WEBCAL_URL', 'webcal://your-campus-hub.vercel.app/plazos.ics')
                 if body.get('openCalendar'):
                     subprocess.Popen(['open',vercel_webcal],start_new_session=True)

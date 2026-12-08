@@ -24,11 +24,30 @@ function resolveFirefoxExecutable(firefox) {
   return undefined;
 }
 
-async function ensureSession(page) {
+function loadCredentials() {
+  if (process.env.UNIOVI_EMAIL && process.env.UNIOVI_PASSWORD) {
+    return { user: process.env.UNIOVI_EMAIL, pass: process.env.UNIOVI_PASSWORD };
+  }
+  if (process.platform === 'darwin') {
+    try {
+      const { execFileSync } = require('node:child_process');
+      const user = process.env.UNIOVI_EMAIL || 'estudiante@uniovi.es';
+      const pass = execFileSync('security', ['find-generic-password', '-s', 'uniovi-campus-hub', '-a', user, '-w'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+      if (pass) return { user, pass };
+    } catch (_) {}
+  }
   const credPath = path.join(require('os').homedir(), '.uniovi_credentials');
-  if (!fs.existsSync(credPath)) return false;
-  let creds;
-  try { creds = JSON.parse(fs.readFileSync(credPath, 'utf8')); } catch (_) { return false; }
+  if (fs.existsSync(credPath)) {
+    try {
+      const c = JSON.parse(fs.readFileSync(credPath, 'utf8'));
+      if (c && c.pass) return c;
+    } catch (_) {}
+  }
+  return null;
+}
+
+async function ensureSession(page) {
+  const creds = loadCredentials();
   if (!creds || !creds.pass) return false;
   if (page.url().includes('login.microsoftonline.com') || page.url().includes('login.microsoft.com')) {
     const tile = page.locator('[role="button"]:has-text("uniovi.es"), #tilesHolder [role="button"]').first();

@@ -10,10 +10,22 @@ const stage=path.join(__dirname,'lotes');fs.mkdirSync(stage,{recursive:true,mode
 const limit=50*1024*1024;
 function atomic(file,data){fs.writeFileSync(file+'.tmp',JSON.stringify(data,null,2),{mode:0o600});fs.renameSync(file+'.tmp',file);}
 function classify(title,section,ext=''){const t=(section+' '+title).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();if(/^clase\b/.test(title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase()))return '01_Teoria';if(/examen|control|evaluacion/.test(t))return '04_Evaluacion';if(['.py','.exe','.wxm','.ipynb','.m','.nb','.c','.cpp','.f90'].includes(ext))return /problema|hoja|ejercicio/.test(t)?'02_Problemas':'03_Practicas';return /problema|hoja|ejercicio/.test(t)?'02_Problemas':/practica/.test(t)?'03_Practicas':/presentacion curso|aviso/.test(t)?'00_Informacion':'01_Teoria';}
-async function ensureSession(page,waitMs=12000){
+function loadCredentials(){
+ if(process.env.UNIOVI_EMAIL&&process.env.UNIOVI_PASSWORD)return {user:process.env.UNIOVI_EMAIL,pass:process.env.UNIOVI_PASSWORD};
+ if(process.platform==='darwin'){
+  try{
+   const {execFileSync}=require('node:child_process');
+   const user=process.env.UNIOVI_EMAIL||'estudiante@uniovi.es';
+   const pass=execFileSync('security',['find-generic-password','-s','uniovi-campus-hub','-a',user,'-w'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
+   if(pass)return {user,pass};
+  }catch(_){}
+ }
  const credPath=path.join(require('os').homedir(),'.uniovi_credentials');
- if(!fs.existsSync(credPath))return false;
- let creds;try{creds=JSON.parse(fs.readFileSync(credPath,'utf8'));}catch(_){return false;}
+ if(fs.existsSync(credPath)){try{const c=JSON.parse(fs.readFileSync(credPath,'utf8'));if(c&&c.pass)return c;}catch(_){}}
+ return null;
+}
+async function ensureSession(page,waitMs=12000){
+ const creds=loadCredentials();
  if(!creds||!creds.pass)return false;
  if(page.url().includes('login.microsoftonline.com')||page.url().includes('login.microsoft.com')){
   const tile=page.locator('[role="button"]:has-text("uniovi.es"), #tilesHolder [role="button"]').first();

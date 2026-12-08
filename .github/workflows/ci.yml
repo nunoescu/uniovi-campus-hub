@@ -22,12 +22,19 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Check JS syntax & run web unit tests
+      - name: Check syntax & run all unit tests (53 tests)
         run: |
-          for f in web/dist/*.js; do node --check "$f"; done
-          cd web && node --test tests/*.test.cjs
+          npm run check
+          npm test
 
-      - name: Check Python syntax & run sync unit tests
+      - name: HTTP Smoke Test on Demo SPA
         run: |
-          python3 -m py_compile sync/*.py
-          cd sync && python3 -m unittest discover -s . -p "test_*.py" -v
+          python3 -m http.server 8080 --directory web/dist &
+          SERVER_PID=$!
+          sleep 2
+          for asset in "" "app.js" "auth.js" "data.js" "schedule-data.js" "eval.js" "deadlines.js" "hub.js" "study.js" "review.js"; do
+            CODE=$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080/$asset")
+            echo "GET /$asset -> $CODE"
+            test "$CODE" -eq 200
+          done
+          kill $SERVER_PID

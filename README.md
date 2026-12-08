@@ -3,52 +3,129 @@
 [![CI](https://github.com/nunoescu/uniovi-campus-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/nunoescu/uniovi-campus-hub/actions/workflows/ci.yml)
 [![Demo en vivo](https://img.shields.io/badge/demo-Vercel-000000?logo=vercel)](https://uniovi-campus-hub-demo.vercel.app/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node >=20](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)](package.json)
+[![Python 3](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](sync/requirements.txt)
 
 **Demo en vivo (1.º curso · 60 ECTS ficticios):** https://uniovi-campus-hub-demo.vercel.app/
 
-Aplicación web estática (SPA sin frameworks pesados) + conjunto de scripts de sincronización local para gestionar un grado universitario completo: horario semanal/mensual con detección de solapamientos, calculadora de evaluación continua, calendario de entregas exportable a `.ics`, catálogo de apuntes y sincronización en la nube con Supabase.
+> **English summary:** A zero-build vanilla JavaScript academic hub (interactive weekly/monthly timetable with overlap detection, weighted grade simulator, deadline tracker with RFC 5545 `.ics` export, study timer, and unified note library) paired with Python + Playwright local sync scripts for Moodle, Outlook, GoodNotes, and Wuolah, with optional Supabase RLS cloud sync and Vercel deployment.
 
-> **Nota de privacidad:** Esta versión del repositorio incluye únicamente el motor de la aplicación, los scripts de automatización parametrizados y **datos ficticios de demostración** (`demo`). No contiene horarios reales, matrículas, notas, expedientes ni credenciales personales.
+---
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+  subgraph Cloud["Web Pública / Personal (Vercel)"]
+    UI["SPA Vanilla JS\n(Horario · Notas · Plazos · Estudio · Biblioteca)"]
+    LS["localStorage\n(Modo Demo / Offline)"]
+    UI <--> LS
+  end
+
+  subgraph Supabase["Nube Opcional (Supabase)"]
+    Auth["Supabase Auth"]
+    DB["PostgreSQL + RLS\n(user_id = auth.uid)"]
+    Auth --> DB
+  end
+
+  subgraph Local["Sincronización Local Opcional (sync/)"]
+    Bridge["servidor.py\n127.0.0.1:4174 + X-Campus-Token"]
+    PW["Playwright Scrapers\n(Moodle · Outlook)"]
+    PY["Indexadores Python\n(GoodNotes · Wuolah · Catálogo)"]
+    Keychain["macOS Keychain / .env"]
+    Bridge --> PW
+    Bridge --> PY
+    Keychain -.-> PW
+  end
+
+  UI <-->|"Opcional (supabase-config.js)"| Supabase
+  UI <-->|"Solo en localhost"| Bridge
+```
+
+### Por qué SPA Vanilla JS sin bundler
+Se ha diseñado deliberadamente con **0 dependencias de compilación en frontend** y separación entre lógica pura testeable (`*-core.js`) y capa de interfaz (`app.js`, `eval.js`, `deadlines.js`, `hub.js`, `study.js`), permitiendo abrirla en cualquier navegador, desplegarla como archivos estáticos en segundos y mantener 41 tests unitarios ejecutándose en ~100 ms con `node --test`.
+
+---
 
 ## Estructura del proyecto
 
-- **`web/`** — Aplicación web lista para desplegar en Vercel (o abrir en local):
-  - `dist/index.html`, `dist/app.js`, `dist/styles.css`: núcleo de la interfaz y vista de horarios (semanal/mensual).
-  - `dist/eval.js`, `dist/eval-core.js`: calculadora de notas con pesos por asignatura, convocatoria ordinaria/extraordinaria y bloques semestrales.
-  - `dist/deadlines.js`, `dist/deadlines-core.js`: agenda de exámenes y entregas con exportación `.ics` (`webcal://`).
-  - `dist/hub.js`, `dist/hub-core.js`: panel de tareas, catálogo unificado y respaldos JSON.
-  - `dist/study.js`, `dist/study-core.js`: registro de sesiones de estudio y estadísticas.
-  - `dist/review.js`: panel de revisión de novedades del Campus Virtual y avisos.
-  - `dist/auth.js`, `supabase-setup.sql`: autenticación opcional y sincronización en la nube mediante Supabase con RLS.
-  - `tests/`: pruebas unitarias con Node (`node --test`).
-- **`sync/`** — Scripts de automatización y sincronización local (Python 3 + Node/Playwright):
-  - `servidor.py`: servidor puente local (`127.0.0.1:4174`) que conecta la web con las herramientas locales y la sincronización de calendarios.
-  - `catalogo.py`, `importar_lotes.py`: clasificación automática de descargas por asignatura y generación de índices JS/JSON.
-  - `revisar_campus.cjs`, `revisar_outlook.cjs`: comprobación automatizada de novedades en Moodle y correo institucional.
-  - `revisar_goodnotes.py`, `revisar_wuolah.py`: indexación incremental de apuntes sincronizados.
+- **`web/`** — Aplicación web estática lista para Vercel:
+  - `dist/index.html`, `dist/app.js`, `dist/calendar-core.js`: vista semanal/mensual, selector de grupos (`CE/PA/TG/PL`) y detección de solapamientos.
+  - `dist/eval.js`, `dist/eval-core.js`: calculadora de notas con ponderaciones, notas mínimas, bloques semestrales y simulador de nota necesaria.
+  - `dist/deadlines.js`, `dist/deadlines-core.js`: calendario de entregas/exámenes con exportación `.ics` (`RFC 5545`).
+  - `dist/hub.js`, `dist/hub-core.js`: gestión de tareas, biblioteca unificada y respaldos JSON validados.
+  - `dist/study.js`, `dist/study-core.js`: cronómetro, registro de sesiones de estudio y rachas.
+  - `dist/auth.js`, `supabase-setup.sql`: autenticación opcional y sincronización con Supabase (RLS).
+  - `tests/`: 41 tests unitarios (`node --test`).
+- **`sync/`** — Scripts locales de automatización (Python 3 + Node/Playwright):
+  - `servidor.py`: puente local seguro solo en `127.0.0.1:4174` con token CSRF por sesión y allowlist de documentos.
+  - `catalogo.py`, `importar_lotes.py`: clasificación y deduplicación por SHA-256 de archivos descargados.
+  - `revisar_campus.cjs`, `revisar_outlook.cjs`: revisión automatizada en solo lectura de Moodle y Outlook.
+  - `revisar_goodnotes.py`, `revisar_wuolah.py`: indexación incremental de apuntes.
+  - `test_catalogo.py`, `test_importar_lotes.py`: 12 tests unitarios (`unittest`).
+- **[AGENTS.md](AGENTS.md)** — Guía estructurada para que **una IA / agente** (o un desarrollador) clone el repo y lo configure automáticamente para otro estudiante.
+- **[SECURITY.md](SECURITY.md)** — Modelo de amenazas, políticas RLS, protección del servidor local y uso de Keychain.
 
-## Puesta en marcha rápida (modo Demo)
+---
 
-1. **Ver la web en local:**
+## Guía paso a paso para configurarlo para ti
+
+### Opción A — Probarlo al instante (sin instalar nada)
+Abre https://uniovi-campus-hub-demo.vercel.app/. Entra directamente en **✨ Modo Demo** (1.º curso · 60 ECTS ficticios) y guarda tus cambios en el `localStorage` de tu navegador.
+
+### Opción B — Montar tu propia web personal en Vercel (gratis, en 5 minutos)
+1. **Haz Fork o clona el repositorio** (recomendado en un **repo privado** si vas a meter tus notas y horarios reales):
    ```bash
-   cd web/dist
-   python3 -m http.server 8080
+   git clone https://github.com/nunoescu/uniovi-campus-hub.git
+   cd uniovi-campus-hub
    ```
-   Abre `http://localhost:8080` en tu navegador. Funcionará en modo local con los datos de ejemplo incluidos.
+2. **Personaliza tus datos** (puedes hacerlo a mano o pedirle a un agente IA que lea [AGENTS.md](AGENTS.md)):
+   - `web/dist/data.js`: tus asignaturas, créditos, grupos (`CE/PA/TG/PL`) y baremos de evaluación (deben sumar 100 %).
+   - `web/dist/schedule-data.js`: las sesiones de tu horario.
+   - `web/dist/deadlines.js` y `web/dist/hub-core.js`: tus fechas de entregas y exámenes.
+   - `web/dist/index.html`: total de ECTS mostrados en la portada.
+3. **Pruébalo en local:**
+   ```bash
+   npm run serve
+   # Abre http://localhost:8080
+   ```
+4. **Despliégalo en Vercel:**
+   - Importa tu repositorio en [vercel.com](https://vercel.com), configura **Root Directory** = `web` y despliega.
 
-2. **Configurar sincronización opcional con Supabase:**
-   - Ejecuta `web/supabase-setup.sql` en tu proyecto de Supabase.
-   - Copia `web/dist/supabase-config.example.js` a `web/dist/supabase-config.js` y añade tu `url`, `anonKey` y correo autorizado.
+### Opción C — Activar sincronización en la nube entre móvil y ordenador (Supabase)
+1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
+2. Ejecuta el SQL de `web/supabase-setup.sql` en el *SQL Editor* de Supabase (crea la tabla y las políticas RLS).
+3. Copia `web/dist/supabase-config.example.js` a `web/dist/supabase-config.js` (este archivo está en `.gitignore`) y rellena `url`, `anonKey` y `allowedEmail`.
 
-3. **Configurar los scripts de `sync/`:**
-   - Copia `.env.example` a `.env` y ajusta las rutas locales (`UNIOVI_BASE_DIR`, `UNIOVI_EMAIL`, etc.).
+### Opción D — Activar los scripts de autosincronización local (`sync/`)
+1. **Instala dependencias de Python y Playwright:**
+   ```bash
+   python3 -m pip install -r sync/requirements.txt
+   npm install
+   npx playwright install firefox
+   ```
+2. **Configura variables de entorno:**
+   ```bash
+   cp .env.example .env
+   # Edita .env con tus rutas locales y correo institucional
+   ```
+3. **Guarda tu contraseña de forma segura en macOS Keychain** *(recomendado; ver [SECURITY.md](SECURITY.md))*:
+   ```bash
+   security add-generic-password -U -s "uniovi-campus-hub" -a "tu-correo@uniovi.es" -w
+   ```
+4. **Arranca el puente local:**
+   ```bash
+   python3 sync/servidor.py
+   ```
 
-## Tests
+---
+
+## Tests y verificación
 
 ```bash
-# Tests de la aplicación web (Node >= 20)
-cd web && node --test tests/*.test.cjs
+# Comprobar sintaxis de todos los archivos JS y Python
+npm run check
 
-# Tests de los scripts de sincronización (Python 3)
-cd sync && python3 -m unittest discover -s . -p "test_*.py" -v
+# Ejecutar los 53 tests unitarios (41 web + 12 sync)
+npm test
 ```
