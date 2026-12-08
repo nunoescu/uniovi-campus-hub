@@ -115,5 +115,5 @@ Cada elemento de `officialDefaults` / `defaultTasks` sigue:
 8. **(Opcional) Activa sincronización en la nube con Supabase:** ejecuta `web/supabase-setup.sql` y crea `web/dist/supabase-config.js` a partir de `supabase-config.example.js`.
 9. **(Opcional) Activa scrapers locales (`sync/`):**
    - `python3 -m pip install -r sync/requirements.txt`
-   - `npm install && npx playwright install firefox`
+   - `npm install && npx playwright install chromium firefox`
    - Copia `.env.example` a `.env` y guarda la contraseña en macOS Keychain (`security add-generic-password -U -s "uniovi-campus-hub" -a "tu-correo@uniovi.es" -w`).

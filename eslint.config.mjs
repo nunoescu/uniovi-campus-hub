@@ -1,0 +1,62 @@
+export default [
+  {
+    files: ['web/dist/**/*.js', 'web/tests/**/*.cjs', 'sync/**/*.cjs'],
+    languageOptions: {
+      ecmaVersion: 2024,
+      sourceType: 'script',
+      globals: {
+        window: 'writable',
+        document: 'readonly',
+        location: 'readonly',
+        localStorage: 'readonly',
+        sessionStorage: 'readonly',
+        navigator: 'readonly',
+        fetch: 'readonly',
+        URL: 'readonly',
+        URLSearchParams: 'readonly',
+        Blob: 'readonly',
+        FileReader: 'readonly',
+        CustomEvent: 'readonly',
+        Event: 'readonly',
+        HTMLDialogElement: 'readonly',
+        HTMLElement: 'readonly',
+        HTMLInputElement: 'readonly',
+        Notification: 'readonly',
+        AudioContext: 'readonly',
+        webkitAudioContext: 'readonly',
+        requestAnimationFrame: 'readonly',
+        cancelAnimationFrame: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        setInterval: 'readonly',
+        clearInterval: 'readonly',
+        console: 'readonly',
+        alert: 'readonly',
+        confirm: 'readonly',
+        prompt: 'readonly',
+        crypto: 'readonly',
+        FormData: 'readonly',
+        TextEncoder: 'readonly',
+        DOMException: 'readonly',
+        CSS: 'readonly',
+        globalThis: 'readonly',
+        module: 'readonly',
+        exports: 'readonly',
+        require: 'readonly',
+        process: 'readonly',
+        __dirname: 'readonly',
+        __filename: 'readonly',
+        Buffer: 'readonly'
+      }
+    },
+    rules: {
+      'no-undef': 'error',
+      'no-dupe-keys': 'error',
+      'no-duplicate-case': 'error',
+      'no-unreachable': 'error',
+      'valid-typeof': 'error',
+      'no-unsafe-negation': 'error',
+      'no-constant-binary-expression': 'error'
+    }
+  }
+];

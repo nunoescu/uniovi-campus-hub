@@ -8,7 +8,21 @@
 
 **Demo en vivo (1.º curso · 60 ECTS ficticios):** https://uniovi-campus-hub-demo.vercel.app/
 
-> **English summary:** A zero-build vanilla JavaScript academic hub (interactive weekly/monthly timetable with overlap detection, weighted grade simulator, deadline tracker with RFC 5545 `.ics` export, study timer, and unified note library) paired with Python + Playwright local sync scripts for Moodle, Outlook, GoodNotes, and Wuolah, with optional Supabase RLS cloud sync and Vercel deployment.
+> **English summary:** A zero-build vanilla JavaScript academic hub (interactive weekly/monthly timetable with overlap detection, weighted grade simulator, deadline tracker with RFC 5545 `.ics` export, Pomodoro study tracker, and unified note library) paired with Python + Playwright local sync scripts for Moodle, Outlook, GoodNotes, and Wuolah, with optional Supabase RLS cloud sync and Vercel deployment.
+
+![Recorrido rápido por la aplicación (Modo Demo · 1.º Física)](docs/preview-demo.gif)
+
+---
+
+## Capturas de la aplicación (Modo Demo · 1.º Curso)
+
+| Horario interactivo y agenda diaria | Simulador de evaluación y nota objetivo |
+| :---: | :---: |
+| ![Horario semanal de clases](docs/preview-horario.png) | ![Calculadora y simulador de notas](docs/preview-evaluacion.png) |
+
+| Calendario de entregas y exámenes (`.ics` / `webcal://`) |
+| :---: |
+| ![Plazos y exámenes](docs/preview-plazos.png) |
 
 ---
 
@@ -30,7 +44,7 @@ flowchart LR
 
   subgraph Local["Sincronización Local Opcional (sync/)"]
     Bridge["servidor.py\n127.0.0.1:4174 + X-Campus-Token"]
-    PW["Playwright Scrapers\n(Moodle · Outlook)"]
+    PW["Playwright Scrapers\n(Moodle [Chromium] · Outlook [Firefox])"]
     PY["Indexadores Python\n(GoodNotes · Wuolah · Catálogo)"]
     Keychain["macOS Keychain / .env"]
     Bridge --> PW
@@ -43,7 +57,7 @@ flowchart LR
 ```
 
 ### Por qué SPA Vanilla JS sin bundler
-Se ha diseñado deliberadamente con **0 dependencias de compilación en frontend** y separación entre lógica pura testeable (`*-core.js`) y capa de interfaz (`app.js`, `eval.js`, `deadlines.js`, `hub.js`, `study.js`), permitiendo abrirla en cualquier navegador, desplegarla como archivos estáticos en segundos y mantener 41 tests unitarios ejecutándose en ~100 ms con `node --test`.
+Se ha diseñado deliberadamente con **0 dependencias de compilación en frontend** y separación estricta entre lógica pura testeable (`*-core.js`) y capa de interfaz (`app.js`, `eval.js`, `deadlines.js`, `hub.js`, `study.js`), permitiendo abrirla en cualquier navegador, desplegarla como estáticos en segundos, auditarla con **ESLint 9** y mantener **41 tests unitarios + smoke test E2E con Playwright** en CI.
 
 ---
 
@@ -54,13 +68,13 @@ Se ha diseñado deliberadamente con **0 dependencias de compilación en frontend
   - `dist/eval.js`, `dist/eval-core.js`: calculadora de notas con ponderaciones, notas mínimas, bloques semestrales y simulador de nota necesaria.
   - `dist/deadlines.js`, `dist/deadlines-core.js`: calendario de entregas/exámenes con exportación `.ics` (`RFC 5545`).
   - `dist/hub.js`, `dist/hub-core.js`: gestión de tareas, biblioteca unificada y respaldos JSON validados.
-  - `dist/study.js`, `dist/study-core.js`: cronómetro, registro de sesiones de estudio y rachas.
-  - `dist/auth.js`, `supabase-setup.sql`: autenticación opcional y sincronización con Supabase (RLS).
-  - `tests/`: 41 tests unitarios (`node --test`).
+  - `dist/study.js`, `dist/study-core.js`: cronómetro Pomodoro, registro de sesiones de estudio y rachas.
+  - `dist/auth.js`, `supabase-setup.sql`: autenticación opcional y sincronización con Supabase (`SELECT`, `INSERT`, `UPDATE`, `DELETE` con RLS).
+  - `tests/`: 41 tests unitarios (`node --test`) + test E2E real en navegador headless (`e2e.smoke.cjs`).
 - **`sync/`** — Scripts locales de automatización (Python 3 + Node/Playwright):
   - `servidor.py`: puente local seguro solo en `127.0.0.1:4174` con token CSRF por sesión y allowlist de documentos.
   - `catalogo.py`, `importar_lotes.py`: clasificación y deduplicación por SHA-256 de archivos descargados.
-  - `revisar_campus.cjs`, `revisar_outlook.cjs`: revisión automatizada en solo lectura de Moodle y Outlook.
+  - `revisar_campus.cjs` *(Chromium)*, `revisar_outlook.cjs` *(Firefox)*: revisión automatizada en solo lectura de Moodle y Outlook.
   - `revisar_goodnotes.py`, `revisar_wuolah.py`: indexación incremental de apuntes.
   - `test_catalogo.py`, `test_importar_lotes.py`: 12 tests unitarios (`unittest`).
 - **[AGENTS.md](AGENTS.md)** — Guía estructurada para que **una IA / agente** (o un desarrollador) clone el repo y lo configure automáticamente para otro estudiante.
@@ -94,15 +108,15 @@ Abre https://uniovi-campus-hub-demo.vercel.app/. Entra directamente en **✨ Mod
 
 ### Opción C — Activar sincronización en la nube entre móvil y ordenador (Supabase)
 1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
-2. Ejecuta el SQL de `web/supabase-setup.sql` en el *SQL Editor* de Supabase (crea la tabla y las políticas RLS).
+2. Ejecuta el SQL de `web/supabase-setup.sql` en el *SQL Editor* de Supabase (crea la tabla y las 4 políticas RLS `SELECT/INSERT/UPDATE/DELETE`).
 3. Copia `web/dist/supabase-config.example.js` a `web/dist/supabase-config.js` (este archivo está en `.gitignore`) y rellena `url`, `anonKey` y `allowedEmail`.
 
 ### Opción D — Activar los scripts de autosincronización local (`sync/`)
-1. **Instala dependencias de Python y Playwright:**
+1. **Instala dependencias de Python y navegadores de Playwright (Chromium para Moodle + Firefox para Outlook):**
    ```bash
    python3 -m pip install -r sync/requirements.txt
    npm install
-   npx playwright install firefox
+   npx playwright install chromium firefox
    ```
 2. **Configura variables de entorno:**
    ```bash
@@ -120,12 +134,16 @@ Abre https://uniovi-campus-hub-demo.vercel.app/. Entra directamente en **✨ Mod
 
 ---
 
-## Tests y verificación
+## Tests, Linter y E2E
 
 ```bash
-# Comprobar sintaxis de todos los archivos JS y Python
+# Comprobar sintaxis JS/Python y linter estático (ESLint 9)
 npm run check
+npm run lint
 
 # Ejecutar los 53 tests unitarios (41 web + 12 sync)
 npm test
+
+# Ejecutar el smoke test E2E real con Playwright (Chromium headless)
+npm run test:e2e
 ```

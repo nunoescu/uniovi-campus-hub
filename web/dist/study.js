@@ -139,7 +139,7 @@
     timerElapsedSeconds = 0;
     if (timerMode === 'pomodoro') {
       timerSeconds = 25 * 60;
-    } else if (mode === 'block') {
+    } else if (timerMode === 'block') {
       timerSeconds = 50 * 60;
     } else {
       timerSeconds = 0;

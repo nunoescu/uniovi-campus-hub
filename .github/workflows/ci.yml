@@ -22,19 +22,16 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Check syntax & run all unit tests (53 tests)
+      - name: Install devDependencies (ESLint & Playwright)
+        run: npm install
+
+      - name: Check syntax, run ESLint & run 53 unit tests
         run: |
           npm run check
+          npm run lint
           npm test
 
-      - name: HTTP Smoke Test on Demo SPA
+      - name: Install Playwright Chromium & run headless E2E smoke test
         run: |
-          python3 -m http.server 8080 --directory web/dist &
-          SERVER_PID=$!
-          sleep 2
-          for asset in "" "app.js" "auth.js" "data.js" "schedule-data.js" "eval.js" "deadlines.js" "hub.js" "study.js" "review.js"; do
-            CODE=$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080/$asset")
-            echo "GET /$asset -> $CODE"
-            test "$CODE" -eq 200
-          done
-          kill $SERVER_PID
+          npx playwright install --with-deps chromium
+          npm run test:e2e

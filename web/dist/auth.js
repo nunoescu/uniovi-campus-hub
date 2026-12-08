@@ -67,8 +67,8 @@
           logout();
         });
       }
-    } else if (isLocal) {
-      pill.innerHTML = '<span>🏠</span><strong>Modo local</strong><button class="user-logout-button" id="login-pill-btn" title="Conectar nube de Supabase" style="margin-left:6px;background:none;border:none;color:#0066FF;cursor:pointer;text-decoration:underline;font-size:0.75rem;">Sincronizar</button>';
+    } else if (!client) {
+      pill.innerHTML = '<span>✨</span><strong>Modo Demo</strong>' + (isLocal ? '<button class="user-logout-button" id="login-pill-btn" title="Conectar nube de Supabase" style="margin-left:6px;background:none;border:none;color:#0066FF;cursor:pointer;text-decoration:underline;font-size:0.75rem;">Sincronizar</button>' : '');
       topbarRight.insertBefore(pill, topbarRight.firstChild);
       var loginPillBtn = document.getElementById('login-pill-btn');
       if (loginPillBtn) {
@@ -76,8 +76,8 @@
           renderAuthUI();
         });
       }
-    } else if (!client) {
-      pill.innerHTML = '<span>✨</span><strong>Modo Demo</strong>';
+    } else if (isLocal) {
+      pill.innerHTML = '<span>🏠</span><strong>Modo local</strong>';
       topbarRight.insertBefore(pill, topbarRight.firstChild);
     }
   }

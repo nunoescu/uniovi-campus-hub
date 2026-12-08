@@ -4,8 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0066FF">
-  <meta name="description" content="Tu curso de Física: calendario, asignaturas, plazos y documentos.">
-  <title>Campus · Física 2026–2027</title>
+  <meta name="description" content="Hub académico universitario sin dependencias pesadas: horario interactivo, simulador de notas, agenda con exportación .ics, control de estudio y sincronización automática.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="UniOvi Campus Hub & Auto-Sync — Demo Interactiva (1.º Física)">
+  <meta property="og:description" content="Horario semanal/mensual con detección de solapamientos, calculadora de evaluación continua, plazos .ics, pomodoro y sincronización con Moodle/Outlook.">
+  <meta property="og:url" content="https://uniovi-campus-hub-demo.vercel.app/">
+  <meta property="og:image" content="https://uniovi-campus-hub-demo.vercel.app/assets/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="UniOvi Campus Hub & Auto-Sync">
+  <meta name="twitter:description" content="SPA académica vanilla JS + scripts Python/Playwright para gestión universitaria.">
+  <meta name="twitter:image" content="https://uniovi-campus-hub-demo.vercel.app/assets/og-preview.png">
+  <title>Campus · Física 2026–2027 (Demo)</title>
   <link rel="icon" href="assets/universidad_de_oviedo.png">
   <script>
     window.addEventListener('error',function(event){
@@ -56,7 +67,7 @@
         <a href="#plazos" data-route="plazos" title="Plazos y exámenes"><span data-icon="clock"></span><span class="nav-label">Plazos y exámenes</span></a>
         <a href="#pendientes" data-route="pendientes" title="Pendientes"><span data-icon="check"></span><span class="nav-label">Pendientes</span></a>
         <a href="#estudio" data-route="estudio" title="Control de estudio"><span data-icon="clock"></span><span class="nav-label">Control de estudio</span></a>
-        <a href="#asignaturas" data-route="asignaturas" title="Asignaturas"><span data-icon="book"></span><span class="nav-label">Asignaturas</span><span class="nav-count">12</span></a>
+        <a href="#asignaturas" data-route="asignaturas" title="Asignaturas"><span data-icon="book"></span><span class="nav-label">Asignaturas</span><span class="nav-count">9</span></a>
         <a href="#documentos" data-route="documentos" title="Documentos"><span data-icon="folder"></span><span class="nav-label">Documentos</span></a>
         <a href="#biblioteca" data-route="biblioteca" title="Biblioteca"><span data-icon="book"></span><span class="nav-label">Biblioteca</span></a>
         <a href="#novedades" data-route="novedades" title="Novedades"><span data-icon="clock"></span><span class="nav-label">Novedades</span></a>
@@ -77,7 +88,7 @@
           <div class="bento-grid">
             <article class="stat-card stat-feature"><span class="stat-label">Tu curso, de un vistazo</span><div class="stat-main">60 <span>ECTS matriculados</span></div><div class="credit-distribution" aria-label="24 créditos primer cuatrimestre, 18 segundo y 18 anuales"><i></i><i></i><i></i></div><p><b>9 asignaturas</b><span>·</span>1.º curso</p></article>
             <article class="stat-card"><div class="stat-top"><span class="stat-label" id="range-label">En esta semana</span><span class="stat-icon" data-icon="calendar"></span></div><div class="stat-main" id="week-count">—</div><p id="week-count-detail">Consultando sesiones</p></article>
-            <article class="stat-card"><div class="stat-top"><span class="stat-label">Biblioteca del curso</span><span class="stat-icon" data-icon="book"></span></div><div class="stat-main" id="library-stat-count">166 <span>materiales</span></div><p>8 cursos activos · <a href="#biblioteca">Ver biblioteca <span aria-hidden="true">↗</span></a></p></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-label">Biblioteca del curso</span><span class="stat-icon" data-icon="book"></span></div><div class="stat-main" id="library-stat-count">15 <span>materiales</span></div><p>9 asignaturas · 1.º · <a href="#biblioteca">Ver biblioteca <span aria-hidden="true">↗</span></a></p></article>
           </div>
           <div class="calendar-layout">
             <section class="calendar-card">

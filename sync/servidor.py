@@ -111,7 +111,7 @@ def scan(login=False):
         atomic_json(get_campus_dir()/'catalogo.json',catalog())
         pw_dir=_find_playwright_pkg()
         if not pw_dir:
-            raise ValueError('No se encuentra Playwright instalado. Ejecuta: npm install && npx playwright install firefox')
+            raise ValueError('No se encuentra Playwright instalado. Ejecuta: npm install && npx playwright install chromium firefox')
         node_bin=shutil.which('node') or 'node'
         result=subprocess.run([node_bin,str(get_campus_dir()/'revisar_campus.cjs'),str(pw_dir)]+(['--login'] if login else []),capture_output=True,text=True,timeout=600)
         if result.returncode==0:
@@ -144,7 +144,7 @@ def scan_outlook():
         sync_firefox_cookies()
         pw_dir=_find_playwright_pkg()
         if not pw_dir:
-            raise ValueError('No se encuentra Playwright instalado. Ejecuta: npm install && npx playwright install firefox')
+            raise ValueError('No se encuentra Playwright instalado. Ejecuta: npm install && npx playwright install chromium firefox')
         node_bin=shutil.which('node') or 'node'
         result=subprocess.run([node_bin,str(get_campus_dir()/'revisar_outlook.cjs'),str(pw_dir)],capture_output=True,text=True,timeout=120)
         OUTLOOK_STATUS['message']='Buzón de Outlook actualizado.' if result.returncode==0 else 'No se pudo completar el escaneo de Outlook.'

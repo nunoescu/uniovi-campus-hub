@@ -1,16 +1,19 @@
 {
   "name": "uniovi-campus-hub",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Zero-build university academic dashboard (schedule, grade simulator, deadlines/ICS, study tracker) + automated Moodle/Outlook/GoodNotes/Wuolah sync scripts.",
   "scripts": {
     "test": "npm run test:web && npm run test:sync",
     "test:web": "node --test web/tests/*.test.cjs",
     "test:sync": "python3 -m unittest discover -s sync -p \"test_*.py\" -v",
+    "test:e2e": "node web/tests/e2e.smoke.cjs",
+    "lint": "npx --yes eslint@9 web/dist/*.js web/tests/*.cjs sync/*.cjs",
     "check": "for f in web/dist/*.js sync/*.cjs; do node --check \"$f\" || exit 1; done && python3 -m py_compile sync/*.py",
     "serve": "python3 -m http.server 8080 --directory web/dist"
   },
-  "optionalDependencies": {
+  "devDependencies": {
+    "eslint": "^9.16.0",
     "playwright": "^1.49.0"
   },
   "engines": {
