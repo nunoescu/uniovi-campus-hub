@@ -542,6 +542,8 @@
  }
  let apiBase='';
  async function connect(){
+  const isLocalHost=location.hostname==='localhost'||location.hostname==='127.0.0.1';
+  if(!isLocalHost){connected=false;token='';return false;}
   for(const base of ['','http://127.0.0.1:4174']){
    try{
     const r=await fetch(base+'/api/health',{cache:'no-store'});

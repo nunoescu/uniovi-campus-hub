@@ -1189,7 +1189,8 @@
   }
 
 
-  const API_CANDIDATES = ['http://127.0.0.1:4174', ''];
+  const IS_LOCAL_HOST = typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+  const API_CANDIDATES = IS_LOCAL_HOST ? ['http://127.0.0.1:4174', ''] : [];
 
   function showMacSyncFeedback(msg) {
     const banner = document.getElementById('deadline-mac-feedback');

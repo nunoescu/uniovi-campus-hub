@@ -27,6 +27,8 @@
   // Local server connector (works from both localhost and Vercel)
   let apiBase = '', token = '', connected = false, pollTimer = null;
   async function connectLocal() {
+    const isLocalHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (!isLocalHost) { connected = false; token = ''; return false; }
     for (const base of ['', 'http://127.0.0.1:4174']) {
       try {
         const r = await fetch(base + '/api/health', { cache: 'no-store' });
