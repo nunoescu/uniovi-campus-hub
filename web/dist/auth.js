@@ -76,6 +76,9 @@
           renderAuthUI();
         });
       }
+    } else if (!client) {
+      pill.innerHTML = '<span>✨</span><strong>Modo Demo</strong>';
+      topbarRight.insertBefore(pill, topbarRight.firstChild);
     }
   }
 
@@ -466,11 +469,7 @@
     initClient();
 
     if (!client) {
-      if (isLocal) {
-        showApp();
-      } else {
-        renderAuthUI('Configura tus credenciales de Supabase en supabase-config.js para desbloquear el campus.');
-      }
+      showApp();
       return;
     }
 
