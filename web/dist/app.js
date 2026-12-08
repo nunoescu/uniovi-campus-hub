@@ -290,7 +290,7 @@
     $('#groups-button').innerHTML=icon('sliders')+(state.showAllSubgroups?'Grupos (Todos)':isSies?'Grupos (SIES)':'Grupos ('+groups+')');
     $('#filter-summary').textContent=state.showAllSubgroups?'Todos los subgrupos':isSies?'Horario SIES oficial':'Selección personal';
     const coverage=schedule.coverage||{};
-    const coverageText=coverage.status==='complete'?'Horario oficial sincronizado con SIES (785 sesiones).':coverage.message||'Consulta los PDF para completar las sesiones.';
+    const coverageText=coverage.message||'Horario demo de 1.º curso (60 ECTS).';
     $('#schedule-notice').innerHTML=icon('info')+'<span>'+esc(coverageText)+' '+(state.onlyConfirmed?'Mostrando solo grupos confirmados por ti.':state.showAllSubgroups?'Mostrando todos los subgrupos alternativos (CE1/CE2, PA, TG, PL).':isSies?'Mostrando tus grupos oficiales asignados en SIES (estudiante@uniovi.es).':'Mostrando tu selección de grupos personalizada.')+'</span><button class="text-button" data-toggle-all-subgroups>'+(state.showAllSubgroups?'Ver mi horario SIES':'Ver todos los subgrupos')+'</button><button class="text-button" data-configure-groups>Elegir grupos</button>';
     $('#schedule-range').textContent=coverage.start&&coverage.end?format(coverage.start,{day:'numeric',month:'short'})+' – '+format(coverage.end,{day:'numeric',month:'short',year:'numeric'}):'PDF oficiales disponibles';
     $('#calendar-content').innerHTML=state.view==='week'?renderWeek():renderMonth();
@@ -528,7 +528,7 @@
     showDialog(s.code+' · '+s.name,'<p class="badge subject-badge" style="'+subjectStyle(s.code)+'">'+termNames[s.term]+' · '+s.year+'.º curso · '+s.credits+' ECTS</p><h3>Tus grupos</h3><p>Grupos sincronizados con tu horario individualizado oficial SIES (estudiante@uniovi.es).</p>'+groupForm(code)+'<div class="dialog-actions"><button class="button primary" data-subject-eval="'+code+'">'+icon('sliders')+'Evaluación y notas</button><button class="button" data-subject-calendar="'+code+'">Ver en calendario</button>'+docLink('horario'+s.year,'Horario oficial','button')+subjectFilesLink(code,'button')+'</div>');
   }
   function showAllGroups(){
-    showDialog('Selecciona tus grupos','<p>Están activos tus grupos oficiales del horario individualizado SIES (<b>estudiante@uniovi.es</b> · 785 sesiones). Puedes cambiar cualquier turno aquí si asistes a otro subgrupo.</p>'+D.subjects.map(s=>'<div class="group-subject" style="'+subjectStyle(s.code)+'"><h3>'+s.code+' · '+esc(s.short)+'</h3>'+groupForm(s.code)+'</div>').join('')+'<div class="dialog-actions group-actions"><button class="button" data-reset-groups>Restablecer a horario SIES</button><button class="button primary" data-close-dialog>Listo</button></div>');
+    showDialog('Selecciona tus grupos','<p>Están activos los grupos de ejemplo de 1.º curso (<b>CE1, PA1, TG1–TG3 y PL2</b>). Puedes cambiar cualquier turno aquí si asistes a otro subgrupo.</p>'+D.subjects.map(s=>'<div class="group-subject" style="'+subjectStyle(s.code)+'"><h3>'+s.code+' · '+esc(s.short)+'</h3>'+groupForm(s.code)+'</div>').join('')+'<div class="dialog-actions group-actions"><button class="button" data-reset-groups>Restablecer a horario SIES</button><button class="button primary" data-close-dialog>Listo</button></div>');
     $('#dialog-body').insertAdjacentHTML('afterbegin','<label class="group-confirm"><input type="checkbox" id="only-confirmed" '+(state.onlyConfirmed?'checked':'')+'> Mostrar únicamente grupos confirmados (oculta los pendientes)</label>');
   }
   function getAllHubTasks(){
@@ -719,7 +719,7 @@
           '<p class="stat-sub"><b>1.º curso: '+y1PassedCredits+'/60 ECTS</b><span>·</span><span>2.º curso: <b>'+y2PassedCredits+'/60 ECTS</b></span></p>'+
         '</article>'+
         '<article class="stat-card">'+
-          '<div class="stat-top"><span>Curso 2026–2027 (84 ECTS)</span><span>🎯</span></div>'+
+          '<div class="stat-top"><span>1.º Curso · 2026–2027 (60 ECTS)</span><span>🎯</span></div>'+
           '<div class="stat-main">'+(summary.courseWeightedAverage!==null?fmtGrade(summary.courseWeightedAverage)+' <span style="font-size:14px;font-weight:500;color:var(--muted)">media completadas</span>':'B02 · S02')+'</div>'+
           '<p class="stat-sub"><b>'+(summary.passedCurrentCredits>0?(summary.passedCurrentCredits+' ECTS completados en 26–27'):'1.º mañana (B02) · 2.º tarde (S02)')+'</b><span>·</span><button type="button" class="text-button" data-configure-groups style="padding:0;min-height:auto;color:var(--primary);font-weight:600">Grupos ↗</button></p>'+
         '</article>'+
@@ -737,7 +737,7 @@
           '</div>'+
         '</div>'+
         '<div class="subjects-toolbar-search">'+
-          '<div class="search-control" style="flex:1;max-width:none"><input id="subject-search" type="search" placeholder="Buscar por asignatura (ej. Cálculo, Química, Mecánica…), código (01–13, R1–R5), universidad (UCLM, UVigo) o aula…" aria-label="Buscar asignatura" value="'+esc(state.subjectSearch)+'"><button class="search-clear icon-button" data-clear-search="subjects" aria-label="Limpiar búsqueda de asignaturas">'+icon('close')+'</button></div>'+
+          '<div class="search-control" style="flex:1;max-width:none"><input id="subject-search" type="search" placeholder="Buscar por asignatura (ej. Cálculo, Química, Mecánica…), código (01–13, R1–R5), universidad (Universidad de origen, UVigo) o aula…" aria-label="Buscar asignatura" value="'+esc(state.subjectSearch)+'"><button class="search-clear icon-button" data-clear-search="subjects" aria-label="Limpiar búsqueda de asignaturas">'+icon('close')+'</button></div>'+
         '</div>'+
       '</div>'+
       '<div id="subject-results">'+resultsHtml+'</div>'+
@@ -749,10 +749,10 @@
   }
   function renderDocuments(keepSearch=false){
     const query=searchKey(state.docSearch);
-    const categories=['all','Horarios','Exámenes','Matrícula','Reconocimientos','Traslado'];
+    const categories=['all','Horarios','Exámenes','Matrícula','Guías'];
     const filtered=D.documents.filter(d=>(state.docCategory==='all'||d.category===state.docCategory)&&(!query||searchKey(d.title+' '+d.detail).includes(query)));
     const documentPanel=keepSearch?document.createElement('div'):$('#screen-documentos');
-    documentPanel.innerHTML='<div class="content-toolbar"><div class="segmented" aria-label="Filtrar documentos">'+categories.map(c=>'<button data-doc-category="'+c+'" aria-pressed="'+(state.docCategory===c)+'">'+(c==='all'?'Todos':c)+'</button>').join('')+'</div><div class="search-control"><input id="doc-search" type="search" placeholder="Buscar documento…" aria-label="Buscar documento" value="'+esc(state.docSearch)+'"><button class="search-clear icon-button" data-clear-search="documents" aria-label="Limpiar búsqueda de documentos">'+icon('close')+'</button></div></div><div class="document-grid">'+filtered.map(documentCard).join('')+'</div>'+(!filtered.length?'<p class="empty-state">No hay documentos con esa búsqueda.</p>':'')+'<div class="info-banner neutral" style="margin-top:24px">'+icon('folder')+'<p>Los PDF se abren desde su ubicación original. Los borradores y las copias anteriores siguen conservados en <b>Traslado/99_archivo_tecnico</b>.</p></div>';
+    documentPanel.innerHTML='<div class="content-toolbar"><div class="segmented" aria-label="Filtrar documentos">'+categories.map(c=>'<button data-doc-category="'+c+'" aria-pressed="'+(state.docCategory===c)+'">'+(c==='all'?'Todos':c)+'</button>').join('')+'</div><div class="search-control"><input id="doc-search" type="search" placeholder="Buscar documento…" aria-label="Buscar documento" value="'+esc(state.docSearch)+'"><button class="search-clear icon-button" data-clear-search="documents" aria-label="Limpiar búsqueda de documentos">'+icon('close')+'</button></div></div><div class="document-grid">'+filtered.map(documentCard).join('')+'</div>'+(!filtered.length?'<p class="empty-state">No hay documentos con esa búsqueda.</p>':'')+'<div class="info-banner neutral" style="margin-top:24px">'+icon('folder')+'<p><b>Modo Demo (1.º Curso · 60 ECTS):</b> estos documentos son ejemplos ficticios. En tu instalación local se enlazan directamente a tus PDFs y horarios reales.</p></div>';
     if(keepSearch){$('#screen-documentos .document-grid').innerHTML=documentPanel.querySelector('.document-grid').innerHTML;$('#screen-documentos .empty-state')?.remove();const empty=documentPanel.querySelector('.empty-state');if(empty)$('#screen-documentos .document-grid').after(empty);}
   }
   function navigate(route,focus=false){
@@ -825,7 +825,7 @@
     if(target.dataset.clearSearch==='documents'){state.docSearch='';renderDocuments();$('#doc-search').focus();}
     if(target.hasAttribute('data-toggle-all-subgroups')){state.showAllSubgroups=!state.showAllSubgroups;persist();renderCalendar();toast(state.showAllSubgroups?'Mostrando todos los subgrupos alternativos':'Mostrando tu horario SIES oficial');return;}
     if(target.hasAttribute('data-configure-groups'))showAllGroups();
-    if(target.hasAttribute('data-reset-groups'))showDialog('¿Restablecer a tu horario oficial SIES?', '<p>Se restablecerán todos los grupos a los que tienes oficialmente asignados en SIES (<b>estudiante@uniovi.es</b> · 785 sesiones).</p><div class="dialog-actions"><button class="button" data-configure-groups>Cancelar</button><button class="button primary" data-confirm-reset-groups>Restablecer a horario SIES</button></div>');
+    if(target.hasAttribute('data-reset-groups'))showDialog('¿Restablecer a tu horario oficial SIES?', '<p>Se restablecerán todos los grupos al horario demo por defecto de 1.º curso (CE1, PA1, TG y PL2).</p><div class="dialog-actions"><button class="button" data-configure-groups>Cancelar</button><button class="button primary" data-confirm-reset-groups>Restablecer a horario SIES</button></div>');
     if(target.hasAttribute('data-confirm-reset-groups')){state.groups=buildDefaultGroups();state.confirmed=buildDefaultConfirmed();state.onlyConfirmed=false;state.showAllSubgroups=false;persist();renderCalendar();if(state.route==='asignaturas')renderSubjects();showAllGroups();toast('Grupos restablecidos al horario SIES oficial');}
     if(target.hasAttribute('data-close-dialog'))$('#detail-dialog').close();
     if(target.dataset.quickGroupVal){

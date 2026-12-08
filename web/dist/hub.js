@@ -631,7 +631,7 @@
    const updatedFiles=gnData?.updatedFiles||0;
    let h='<div class="news-ok-banner" style="background:#F0F9FF;border-color:#BAE6FD;color:#0369A1"><span>📁</span><div>'+
     '<strong style="color:#0C4A6E">Carpetas Goodnotes sincronizadas en Google Drive ('+totalFiles+' notas catalogadas)</strong>'+
-    '<p style="color:#0369A1">'+(totalFiles>0?(newFiles?newFiles+' nuevas, ':'')+(updatedFiles?updatedFiles+' actualizadas. ':'')+'Todas organizadas en PA, TG y Sesiones con INDICE_GOODNOTES.md al día.':'Carpetas creadas en las 12 asignaturas oficiales de Google Drive.')+'</p>'+
+    '<p style="color:#0369A1">'+(totalFiles>0?(newFiles?newFiles+' nuevas, ':'')+(updatedFiles?updatedFiles+' actualizadas. ':'')+'Todas organizadas en PA, TG y Sesiones con INDICE_GOODNOTES.md al día.':'Carpetas demo creadas para las 9 asignaturas de 1.º curso.')+'</p>'+
    '</div></div>';
    const activeSubs=gnSubs.filter(([,s])=>(s.stats?.total||0)>0);
    if(activeSubs.length){
@@ -676,7 +676,7 @@
        id:'campus_'+new Date(r.checkedAt).getTime(),
        source:'campus',
        title:'Revisión del Campus Virtual',
-       badge:'Campus · 8 cursos',
+       badge:'Campus · 9 asignaturas',
        icon:'🌐',
        timestamp:r.checkedAt,
        summary:changes.length?changes.length+' novedades pendientes':'Biblioteca y Google Drive al día ('+(cat?.length||0)+' materiales)',
@@ -722,7 +722,7 @@
      id:'campus_'+new Date(r.checkedAt).getTime(),
      source:'campus',
      title:'Revisión del Campus Virtual',
-     badge:'Campus · 8 cursos',
+     badge:'Campus · 9 asignaturas',
      icon:'🌐',
      timestamp:r.checkedAt,
      summary:changes.length?changes.length+' novedades pendientes':'Biblioteca y Google Drive al día ('+(cat?.length||0)+' materiales)',
@@ -831,7 +831,7 @@
        '<article class="news-engine-card is-wuolah">'+
         '<div class="news-engine-top">'+
          '<div class="news-engine-title"><span>🎓</span> Wuolah</div>'+
-         '<span class="news-engine-pill">12 asignaturas</span>'+
+         '<span class="news-engine-pill">9 asignaturas</span>'+
         '</div>'+
         '<p class="news-engine-desc">Detecta exámenes resueltos, controles y apuntes en Wuolah (Grado en Física UNIOVI).</p>'+
         '<div class="news-engine-actions">'+
@@ -897,8 +897,8 @@
      '</div>'+
     '</div>';
   }
-  async function poll(){if(!connected&&!await connect())return;try{const response=await fetch(apiBase+'/api/status',{cache:'no-store'});const status=await response.json();report=status.report;if(!status.running){try{const cr=await fetch(apiBase+'/api/catalog',{cache:'no-store'});if(cr.ok){catalog=await cr.json();window.CampusCatalog=catalog;if($('#library-stat-count'))$('#library-stat-count').innerHTML=catalog.length+' <span>materiales</span>';}}catch(_){}}if(!status.running&&report?.checkedAt&&!data.history.some(h=>h.summary.startsWith('Resultado del campus '+report.checkedAt+':'))){log('Resultado del campus '+report.checkedAt+': '+(report.complete?'completo':'incompleto'));}if(location.hash==='#novedades'){renderNews();$('#scan-status').textContent=status.message;$('#scan-campus').disabled=status.running;$('#login-campus').disabled=status.running;}if(!status.running&&report?.checkedAt){const items=report.items||[];const ch=items.filter(i=>['nuevo','modificado'].includes(i.status));addReviewEntry({id:'campus_'+Date.now(),source:'campus',title:'Revisión del Campus Virtual',badge:'Campus · 8 cursos',icon:'🌐',timestamp:new Date().toISOString(),summary:ch.length?ch.length+' novedades pendientes':'Biblioteca y Google Drive al día ('+(catalog?.length||0)+' materiales)',detailsHtml:buildCampusDetails(report,catalog)});}if(status.running)timer=setTimeout(poll,1500);}catch(_){message('Se perdió la conexión local. Reabre Campus.');}}
-  async function pollWuolah(){if(!connected&&!await connect())return;try{const r=await fetch(apiBase+'/api/wuolah-status',{cache:'no-store'});const st=await r.json();if($('#wuolah-status'))$('#wuolah-status').textContent=st.message;if(st.catalog){window.CampusWuolah=st.catalog;}if(st.running){setTimeout(pollWuolah,1500);}else{if($('#scan-wuolah'))$('#scan-wuolah').disabled=false;const wData=st.catalog||window.CampusWuolah;const wExams=Object.values(wData?.subjects||{}).reduce((acc,s)=>acc+(s.stats?.exams||0),0)||79;const wTotal=Object.values(wData?.subjects||{}).reduce((acc,s)=>acc+(s.stats?.total||0),0)||234;addReviewEntry({id:'wuolah_'+Date.now(),source:'wuolah',title:'Revisión de Wuolah',badge:'Wuolah · 12 asignaturas',icon:'🎓',timestamp:new Date().toISOString(),summary:wExams+' exámenes resueltos detectados · '+wTotal+' documentos',detailsHtml:buildWuolahDetails(wData)});if(location.hash==='#novedades')renderNews();message('Revisión de Wuolah finalizada.');}}catch(_){if($('#scan-wuolah'))$('#scan-wuolah').disabled=false;}}
+  async function poll(){if(!connected&&!await connect())return;try{const response=await fetch(apiBase+'/api/status',{cache:'no-store'});const status=await response.json();report=status.report;if(!status.running){try{const cr=await fetch(apiBase+'/api/catalog',{cache:'no-store'});if(cr.ok){catalog=await cr.json();window.CampusCatalog=catalog;if($('#library-stat-count'))$('#library-stat-count').innerHTML=catalog.length+' <span>materiales</span>';}}catch(_){}}if(!status.running&&report?.checkedAt&&!data.history.some(h=>h.summary.startsWith('Resultado del campus '+report.checkedAt+':'))){log('Resultado del campus '+report.checkedAt+': '+(report.complete?'completo':'incompleto'));}if(location.hash==='#novedades'){renderNews();$('#scan-status').textContent=status.message;$('#scan-campus').disabled=status.running;$('#login-campus').disabled=status.running;}if(!status.running&&report?.checkedAt){const items=report.items||[];const ch=items.filter(i=>['nuevo','modificado'].includes(i.status));addReviewEntry({id:'campus_'+Date.now(),source:'campus',title:'Revisión del Campus Virtual',badge:'Campus · 9 asignaturas',icon:'🌐',timestamp:new Date().toISOString(),summary:ch.length?ch.length+' novedades pendientes':'Biblioteca y Google Drive al día ('+(catalog?.length||0)+' materiales)',detailsHtml:buildCampusDetails(report,catalog)});}if(status.running)timer=setTimeout(poll,1500);}catch(_){message('Se perdió la conexión local. Reabre Campus.');}}
+  async function pollWuolah(){if(!connected&&!await connect())return;try{const r=await fetch(apiBase+'/api/wuolah-status',{cache:'no-store'});const st=await r.json();if($('#wuolah-status'))$('#wuolah-status').textContent=st.message;if(st.catalog){window.CampusWuolah=st.catalog;}if(st.running){setTimeout(pollWuolah,1500);}else{if($('#scan-wuolah'))$('#scan-wuolah').disabled=false;const wData=st.catalog||window.CampusWuolah;const wExams=Object.values(wData?.subjects||{}).reduce((acc,s)=>acc+(s.stats?.exams||0),0)||79;const wTotal=Object.values(wData?.subjects||{}).reduce((acc,s)=>acc+(s.stats?.total||0),0)||234;addReviewEntry({id:'wuolah_'+Date.now(),source:'wuolah',title:'Revisión de Wuolah',badge:'Wuolah · 9 asignaturas',icon:'🎓',timestamp:new Date().toISOString(),summary:wExams+' exámenes resueltos detectados · '+wTotal+' documentos',detailsHtml:buildWuolahDetails(wData)});if(location.hash==='#novedades')renderNews();message('Revisión de Wuolah finalizada.');}}catch(_){if($('#scan-wuolah'))$('#scan-wuolah').disabled=false;}}
   async function pollGoodnotes(){if(!connected&&!await connect())return;try{const r=await fetch(apiBase+'/api/goodnotes-status',{cache:'no-store'});const st=await r.json();if($('#goodnotes-status'))$('#goodnotes-status').textContent=st.message;if(st.catalog){window.CampusGoodnotes=st.catalog;}if(st.running){setTimeout(pollGoodnotes,1500);}else{if($('#scan-goodnotes'))$('#scan-goodnotes').disabled=false;const gnData=st.catalog||window.CampusGoodnotes;const gnCount=gnData?.totalFiles||0;const gnNew=gnData?.newFiles||0;const gnUpd=gnData?.updatedFiles||0;addReviewEntry({id:'goodnotes_'+Date.now(),source:'goodnotes',title:'Revisión de Goodnotes',badge:'Goodnotes · Apuntes',icon:'📓',timestamp:new Date().toISOString(),summary:gnCount+' notas en PDF al día en Drive'+(gnNew?' ('+gnNew+' nuevas)':'')+(gnUpd?' ('+gnUpd+' actualizadas)':''),detailsHtml:buildGoodnotesDetails(gnData)});if(location.hash==='#novedades')renderNews();message('Sincronización de Goodnotes finalizada.');}}catch(_){if($('#scan-goodnotes'))$('#scan-goodnotes').disabled=false;}}
  const procedures=[...D.recognition.map((r,i)=>({id:'rec-'+i,title:r.name,next:'Consultar resolución y posibles requerimientos',doc:i===4?'uvigo':'registro'})),{id:'traslado',title:'Traslado de expediente',next:'Acreditado y presentado en Facultad de Ciencias (EXP-DEMO-002)',doc:'traslado_resguardo'},{id:'matricula',title:'Ajuste de matrícula',next:'Esperar resolución y comprobar liquidación definitiva',doc:'matricula'}];
  function renderProcedures(){const old=$('#procedure-tracker');if(old)old.remove();const target=$('#screen-reconocimientos');if(!target)return;const el=document.createElement('section');el.id='procedure-tracker';el.className='panel';el.innerHTML='<h2>Mi seguimiento de trámites</h2><p class="footnote">Registro personal: no sustituye la resolución oficial. Indica la fuente antes de marcar resuelto o denegado.</p><div class="hub-list">'+procedures.map(p=>{const s=data.procedures[p.id]||{};const doc=D.documents.find(d=>d.id===p.doc);return '<article class="hub-row"><div><strong>'+esc(p.title)+'</strong><small>'+esc((s.status||'pendiente').replace('_',' '))+' · '+esc(s.next||p.next)+'</small>'+(s.evidence?'<small>Fuente: '+esc(s.evidence)+'</small>':'')+'</div><div class="hub-actions">'+(doc?'<a class="text-button" target="_blank" rel="noopener" href="'+esc(window.CampusApp.localURL(doc.path))+'">Justificante</a>':'')+'<button class="button" data-procedure="'+p.id+'">Actualizar</button></div></article>';}).join('')+'</div>';target.append(el);}
@@ -919,7 +919,7 @@
   const baselineEntries=[
    ...(previous.last?[{date:previous.last,summary:'Revisión manual del Campus Virtual y correo Outlook registrada.',tag:'Revisión'}]:[]),
    {date:'2026-10-05T18:00:00',summary:'Catálogo de '+catalog.length+' materiales PDF verificado y estructurado por carpetas en Google Drive.',tag:'Biblioteca'},
-   {date:'2026-10-04T12:00:00',summary:'Matrícula definitiva de 84 ECTS (12 asignaturas) y reconocimientos verificados.',tag:'Académico'}
+   {date:'2026-10-04T12:00:00',summary:'Matrícula demo de 1.º curso (60 ECTS · 9 asignaturas) y grupos CE/PA/TG/PL configurados.',tag:'Académico'}
   ];
   const timelineItems=data.history.length
    ?data.history.map(h=>({date:h.date,summary:h.summary,tag:'Registro'}))
@@ -936,7 +936,7 @@
      '<article class="tasks-stat-card">'+
       '<span class="stat-label">EVALUACIÓN Y NOTAS</span>'+
       '<div class="stat-main">'+(evalSubjectsCount||12)+' <span>/ 12</span></div>'+
-      '<p>'+(evalSubjectsCount?evalSubjectsCount+' con notas personalizadas':'12 baremos oficiales cargados')+'</p>'+
+      '<p>'+(evalSubjectsCount?evalSubjectsCount+' con notas personalizadas':'9 baremos de 1.º curso cargados')+'</p>'+
      '</article>'+
      '<article class="tasks-stat-card green">'+
       '<span class="stat-label">HORARIO Y GRUPOS</span>'+
@@ -967,7 +967,7 @@
        '</div>'+
        '<div class="backup-check-item">'+
         '<span class="backup-check-icon">🎯</span>'+
-        '<div><strong>Notas y simulador</strong><small>Calificaciones y pesos de las 12 asignaturas</small></div>'+
+        '<div><strong>Notas y simulador</strong><small>Calificaciones y pesos de las 9 asignaturas</small></div>'+
        '</div>'+
        '<div class="backup-check-item">'+
         '<span class="backup-check-icon">🗓️</span>'+
@@ -1076,7 +1076,7 @@
     poll();
    }
    if(b.id==='scan-campus'){b.disabled=true;if($('#scan-status'))$('#scan-status').textContent='Iniciando revisión de los 8 cursos activos en segundo plano…';await request('/api/scan');log('Iniciada revisión de materiales del campus (no implica trámites revisados).');poll();}
-   if(b.id==='scan-wuolah'){b.disabled=true;if($('#wuolah-status'))$('#wuolah-status').textContent='Escaneando Wuolah para las 12 asignaturas oficiales en segundo plano…';await request('/api/wuolah-scan');log('Iniciada revisión independiente de exámenes y apuntes en Wuolah.');pollWuolah();}
+   if(b.id==='scan-wuolah'){b.disabled=true;if($('#wuolah-status'))$('#wuolah-status').textContent='Escaneando Wuolah para las 9 asignaturas oficiales en segundo plano…';await request('/api/wuolah-scan');log('Iniciada revisión independiente de exámenes y apuntes en Wuolah.');pollWuolah();}
    if(b.id==='scan-goodnotes'){b.disabled=true;if($('#goodnotes-status'))$('#goodnotes-status').textContent='Buscando notas de Goodnotes en Google Drive en segundo plano…';await request('/api/goodnotes-scan');log('Iniciada sincronización de apuntes de Goodnotes.');pollGoodnotes();}
    if(b.id==='import-campus'){b.disabled=true;const d=await request('/api/import');await refresh();log('Importados '+d.imported+' materiales desde la revisión del campus.');await poll();message(d.imported+' archivos importados y verificados.');}
    if(b.id==='hub-outlook-btn'){document.getElementById('outlook-topbar-btn')?.click();}

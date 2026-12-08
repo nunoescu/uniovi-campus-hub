@@ -53,10 +53,10 @@
   let last = Number.isFinite(saved.last) && saved.last > 0 && saved.last <= Date.now() ? saved.last : null;
 
   const tasks = [
-    { title: 'Actualizar el campus y comprobar asignaturas, avisos y grupos', sub: 'Revisa los 8 cursos activos en Moodle y los foros de novedades.' },
+    { title: 'Actualizar el campus y comprobar asignaturas, avisos y grupos', sub: 'Revisa las 9 asignaturas de 1.º curso en Moodle y los foros de novedades.' },
     { title: 'Revisar tareas, entregas, exámenes y cambios de horario', sub: 'Comprueba nuevas hojas de problemas o entregas como Tarea 1 de Álgebra.' },
-    { title: 'Consultar correo Outlook y sede electrónica', sub: 'Verifica resoluciones de Secretaría, DEHú, reconocimientos y traslado.' },
-    { title: 'Buscar archivos nuevos en las asignaturas activas', sub: 'Álgebra Lineal, Mecánica, Métodos Matemáticos I, Ec. Diferenciales, Termodinámica y Electromagnetismo.' },
+    { title: 'Consultar correo Outlook y sede electrónica', sub: 'Verifica avisos de Secretaría, fechas de exámenes y cambios de aulas.' },
+    { title: 'Buscar archivos nuevos en las asignaturas activas', sub: 'Cálculo, Física Experimental I, Álgebra Lineal, Electromagnetismo, Mecánica e Informática Aplicada.' },
     { title: 'Descargar lo nuevo, evitar duplicados y actualizar carpetas', sub: 'Sincroniza desde la pestaña Novedades manteniendo tus carpetas al día.' }
   ];
 
@@ -81,7 +81,7 @@
       '<div class="review-progress-box">' +
         '<div class="review-progress-head">' +
           '<strong id="review-progress-label">0 de 5 pasos verificados</strong>' +
-          '<span class="review-exclusion-pill">8 cursos activos</span>' +
+          '<span class="review-exclusion-pill">9 asignaturas · 1.º</span>' +
         '</div>' +
         '<div class="review-progress-bar" aria-hidden="true"><i id="review-progress-fill" style="width:0%"></i></div>' +
       '</div>' +
@@ -125,20 +125,20 @@
       unread: true,
       hasAttachment: false,
       category: 'docencia',
-      subjectCode: '01',
+      subjectCode: '03',
       excludedCourse: false
     },
     {
       id: 'demo-msg-2',
-      initials: 'EM',
-      sender: 'Profesorado de Electromagnetismo (vía Campus Virtual)',
-      subject: 'Publicada Hoja de Problemas 1',
+      initials: 'IN',
+      sender: 'Profesorado de Informática Aplicada (vía Campus Virtual)',
+      subject: 'Publicada Práctica 4 de Python (Simulación física)',
       dateLabel: 'Jue 01/10, 11:30',
-      preview: 'Se ha subido al Campus Virtual la nueva hoja de ejercicios para preparar la próxima práctica de aula.',
+      preview: 'Disponible el enunciado de la Práctica 4 (PL2) en el Campus Virtual para entregar antes del 18/12.',
       unread: false,
       hasAttachment: true,
       category: 'docencia',
-      subjectCode: '12',
+      subjectCode: '07',
       excludedCourse: false
     },
     {
@@ -341,7 +341,7 @@
           '<article class="outlook-kpi-card emerald">' +
             '<span class="kpi-label">🏛️ SECRETARÍA Y SEDE</span>' +
             '<div class="kpi-main">' + secretariaCount + ' <span>comunicaciones</span></div>' +
-            '<p>Matrícula 84 ECTS, 36 ECTS reconocidos y avisos CAU</p>' +
+            '<p>Matrícula 1.º curso (60 ECTS), horarios y avisos de Secretaría</p>' +
           '</article>' +
           '<article class="outlook-kpi-card slate">' +
             '<span class="kpi-label">🛡️ FILTRO ANTI-RUIDO dUO</span>' +
