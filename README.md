@@ -1,5 +1,7 @@
 # UniOvi Campus Hub & Auto-Sync
 
+**Demo en vivo:** https://uniovi-campus-hub-demo.vercel.app/
+
 Aplicación web estática (SPA sin frameworks pesados) + conjunto de scripts de sincronización local para gestionar un grado universitario completo: horario semanal/mensual con detección de solapamientos, calculadora de evaluación continua, calendario de entregas exportable a `.ics`, catálogo de apuntes y sincronización en la nube con Supabase.
 
 > **Nota de privacidad:** Esta versión del repositorio incluye únicamente el motor de la aplicación, los scripts de automatización parametrizados y **datos ficticios de demostración** (`demo`). No contiene horarios reales, matrículas, notas, expedientes ni credenciales personales.
