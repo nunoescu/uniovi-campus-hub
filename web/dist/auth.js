@@ -6,6 +6,28 @@
   var client = null;
   var currentUser = null;
   var syncDebounceTimer = null;
+  var isPulling = false;
+  var pendingOfflinePush = false;
+
+  function mergeEvaluationsByTimestamp(cloudEvals, localEvals) {
+    var cObj = (cloudEvals && typeof cloudEvals === 'object') ? cloudEvals : {};
+    var lObj = (localEvals && typeof localEvals === 'object') ? localEvals : {};
+    var out = {};
+    var keys = new Set(Object.keys(cObj).concat(Object.keys(lObj)));
+    keys.forEach(function(k) {
+      if (k === '06') return;
+      var cEntry = cObj[k];
+      var lEntry = lObj[k];
+      if (cEntry && lEntry) {
+        var cTs = Number(cEntry.updatedAt) || 0;
+        var lTs = Number(lEntry.updatedAt) || 0;
+        out[k] = (cTs > lTs) ? cEntry : lEntry;
+      } else {
+        out[k] = lEntry || cEntry;
+      }
+    });
+    return out;
+  }
 
   function initClient() {
     if (typeof window !== 'undefined' && window.supabase && window.supabase.createClient && config.url && config.anonKey) {
@@ -375,16 +397,35 @@
         updated = true;
       }
 
-      // 3. Merge Evaluations
+      // 3. Merge Evaluations (newest updatedAt per subject wins across devices)
       if (cloud.evaluations && typeof cloud.evaluations === 'object') {
-        var curEvals = localEvals || {};
-        var mergedEvals = Object.assign({}, cloud.evaluations, curEvals);
-        delete mergedEvals['06'];
+        var mergedEvals = mergeEvaluationsByTimestamp(cloud.evaluations, localEvals);
         localStorage.setItem('campus_evaluations_v1', JSON.stringify(mergedEvals));
         updated = true;
       }
 
-      // 4. Merge Review
+      // 4. Merge Study sessions (union by session id)
+      if (cloud.study && Array.isArray(cloud.study.sessions)) {
+        var localStudy = null;
+        try { localStudy = JSON.parse(localStorage.getItem('campus_study_v1')); } catch(_) {}
+        var sMap = new Map();
+        cloud.study.sessions.concat((localStudy && Array.isArray(localStudy.sessions)) ? localStudy.sessions : []).forEach(function(s) {
+          if (s && s.id) sMap.set(s.id, s);
+        });
+        var mergedSessions = Array.from(sMap.values()).sort(function(a, b) { return (b.ts || 0) - (a.ts || 0); });
+        localStorage.setItem('campus_study_v1', JSON.stringify({ sessions: mergedSessions }));
+        updated = true;
+      }
+
+      // 5. Merge Attendance
+      if (cloud.attendance && typeof cloud.attendance === 'object') {
+        var localAtt = null;
+        try { localAtt = JSON.parse(localStorage.getItem('campus_attendance_v1')); } catch(_) {}
+        localStorage.setItem('campus_attendance_v1', JSON.stringify(Object.assign({}, cloud.attendance, localAtt || {})));
+        updated = true;
+      }
+
+      // 6. Merge Review
       if (cloud.review && cloud.review.last) {
         var curLast = localReview ? localReview.last : null;
         var latestLast = curLast ? Math.max(curLast, cloud.review.last) : cloud.review.last;
@@ -392,14 +433,21 @@
         updated = true;
       }
 
-      // Keep cloud synchronized with any local modifications
-      pushUserData();
-
       if (updated) {
-        window.dispatchEvent(new CustomEvent('campus-tasks-updated'));
-        window.dispatchEvent(new CustomEvent('campus-eval-updated'));
-        window.dispatchEvent(new CustomEvent('campus-preferences-updated'));
-        window.dispatchEvent(new CustomEvent('campus-reviewed'));
+        isPulling = true;
+        try {
+          window.dispatchEvent(new CustomEvent('campus-tasks-updated'));
+          window.dispatchEvent(new CustomEvent('campus-eval-updated'));
+          window.dispatchEvent(new CustomEvent('campus-preferences-updated'));
+          window.dispatchEvent(new CustomEvent('campus-study-updated'));
+          window.dispatchEvent(new CustomEvent('campus-reviewed'));
+        } finally {
+          isPulling = false;
+        }
+      }
+
+      if (pendingOfflinePush) {
+        pushUserData();
       }
     } catch (e) {
       console.warn('Error al sincronizar datos desde la nube:', e);
@@ -407,7 +455,11 @@
   }
 
   async function pushUserData() {
-    if (!client || !currentUser) return;
+    if (!client || !currentUser || isPulling) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      pendingOfflinePush = true;
+      return;
+    }
     clearTimeout(syncDebounceTimer);
     syncDebounceTimer = setTimeout(async function() {
       try {
@@ -422,23 +474,31 @@
         var payload = {
           preferences: JSON.parse(localStorage.getItem('campus_preferences_v2') || '{}'),
           evaluations: JSON.parse(localStorage.getItem('campus_evaluations_v1') || '{}'),
+          study: JSON.parse(localStorage.getItem('campus_study_v1') || '{"sessions":[]}'),
+          attendance: JSON.parse(localStorage.getItem('campus_attendance_v1') || '{}'),
           review: JSON.parse(localStorage.getItem('campus_review_v1') || '{}'),
           hub: hub
         };
 
-        await client.from('user_app_data').upsert({
+        var res = await client.from('user_app_data').upsert({
           user_id: currentUser.id,
           email: currentUser.email,
           data: payload,
           updated_at: new Date().toISOString()
         });
+        if (res && res.error) throw res.error;
+        pendingOfflinePush = false;
       } catch (e) {
-        console.warn('Error al guardar datos en la nube:', e);
+        pendingOfflinePush = true;
+        console.warn('Error al guardar datos en la nube (se reintentará al recuperar conexión):', e);
       }
     }, 800);
   }
 
   if (typeof window !== 'undefined') {
+    window.addEventListener('online', function() {
+      if (pendingOfflinePush) pushUserData();
+    });
     window.addEventListener('storage', function(e) {
       if (e.key && e.key.startsWith('campus_')) {
         pushUserData();
@@ -451,6 +511,9 @@
       pushUserData();
     });
     window.addEventListener('campus-preferences-updated', function() {
+      pushUserData();
+    });
+    window.addEventListener('campus-study-updated', function() {
       pushUserData();
     });
     window.addEventListener('campus-reviewed', function() {

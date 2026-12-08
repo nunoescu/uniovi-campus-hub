@@ -6,11 +6,24 @@
 [![Node >=20](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)](package.json)
 [![Python 3](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](sync/requirements.txt)
 
-**Demo en vivo (1.º curso · 60 ECTS ficticios):** https://uniovi-campus-hub-demo.vercel.app/
+**Demo interactiva en vivo (datos 100 % ficticios · 1.º Física · 60 ECTS):** https://uniovi-campus-hub-demo.vercel.app/
 
 > **English summary:** A zero-build vanilla JavaScript academic hub (interactive weekly/monthly timetable with overlap detection, weighted grade simulator, deadline tracker with RFC 5545 `.ics` export, Pomodoro study tracker, and unified note library) paired with Python + Playwright local sync scripts for Moodle, Outlook, GoodNotes, and Wuolah, with optional Supabase RLS cloud sync and Vercel deployment.
 
 ![Recorrido rápido por la aplicación (Modo Demo · 1.º Física)](docs/preview-demo.gif)
+
+---
+
+## En 30 segundos: qué resuelve y qué puedes probar
+
+- **Qué problema resuelve:** en grados con muchos subgrupos (`CE`, `PA`, `TG`, `PL`), evaluación continua fragmentada y materiales repartidos entre Moodle, correo institucional y tablet, llevar el día a día en hojas sueltas provoca solapamientos y errores de cálculo. Esta app unifica horario, simulador de notas, plazos exportables al calendario nativo (`.ics`) y control de estudio en una sola interfaz ligera.
+- **Para quién es:** estudiantes universitarios (lista para clonar y adaptar a cualquier carrera o universidad, manualmente o mediante un agente IA leyendo [AGENTS.md](AGENTS.md)).
+- **Qué puedes probar ahora mismo en la [Demo en vivo](https://uniovi-campus-hub-demo.vercel.app/):**
+  1. **Horario (`#horario`):** navega por semanas/meses de un alumno ficticio de 1.º (60 ECTS, 9 asignaturas), cambia subgrupos y observa la detección visual de solapamientos.
+  2. **Simulador de notas (`#asignaturas`):** abre *Álgebra Lineal*, introduce notas parciales (admite decimales con coma y notas mínimas de corte) y mira qué nota exacta necesitas en el examen final para aprobar, sacar notable o sobresaliente.
+  3. **Plazos y `.ics` (`#plazos`):** crea o marca entregas/exámenes y descarga el calendario RFC 5545 (`.ics`).
+  4. **Pomodoro y copias (`#estudio` / `#ajustes`):** registra sesiones de estudio o exporta/importa un respaldo JSON validado.
+- **Límites del Modo Demo:** la demo pública funciona 100 % en tu navegador (`localStorage`), sin login ni llamadas externas. Para sincronizar entre móvil y ordenador se requiere configurar tu propio proyecto gratuito en Supabase; para descargar novedades reales de Moodle/Outlook se requiere ejecutar localmente los scripts de `sync/`.
 
 ---
 
@@ -38,7 +51,7 @@ flowchart LR
 
   subgraph Supabase["Nube Opcional (Supabase)"]
     Auth["Supabase Auth"]
-    DB["PostgreSQL + RLS\n(user_id = auth.uid)"]
+    DB["PostgreSQL + RLS\n(user_id = auth.uid + merge updatedAt)"]
     Auth --> DB
   end
 
@@ -56,8 +69,9 @@ flowchart LR
   UI <-->|"Solo en localhost"| Bridge
 ```
 
-### Por qué SPA Vanilla JS sin bundler
-Se ha diseñado deliberadamente con **0 dependencias de compilación en frontend** y separación estricta entre lógica pura testeable (`*-core.js`) y capa de interfaz (`app.js`, `eval.js`, `deadlines.js`, `hub.js`, `study.js`), permitiendo abrirla en cualquier navegador, desplegarla como estáticos en segundos, auditarla con **ESLint 9** y mantener **41 tests unitarios + smoke test E2E con Playwright** en CI.
+### Decisiones técnicas clave
+- **SPA Vanilla JS sin bundler:** 0 dependencias de compilación en frontend y separación estricta entre lógica pura testeable (`*-core.js`) y capa de interfaz (`app.js`, `eval.js`, `deadlines.js`, `hub.js`, `study.js`). Se despliega como estáticos puros en segundos y se verifica con **ESLint 9**, **41 tests unitarios en Node** y **6 recorridos E2E reales en Chromium headless**.
+- **Sincronización multi-dispositivo resiliente:** al conectar Supabase, `auth.js` fusiona las notas por marca temporal (`updatedAt` por asignatura) para que una pestaña antigua abierta en el ordenador nunca machaque una nota recién introducida desde el móvil, e incluye cola offline automática al recuperar conexión (`online`).
 
 ---
 
@@ -70,7 +84,7 @@ Se ha diseñado deliberadamente con **0 dependencias de compilación en frontend
   - `dist/hub.js`, `dist/hub-core.js`: gestión de tareas, biblioteca unificada y respaldos JSON validados.
   - `dist/study.js`, `dist/study-core.js`: cronómetro Pomodoro, registro de sesiones de estudio y rachas.
   - `dist/auth.js`, `supabase-setup.sql`: autenticación opcional y sincronización con Supabase (`SELECT`, `INSERT`, `UPDATE`, `DELETE` con RLS).
-  - `tests/`: 41 tests unitarios (`node --test`) + test E2E real en navegador headless (`e2e.smoke.cjs`).
+  - `tests/`: 41 tests unitarios (`node --test`) + suite E2E de 6 recorridos de usuario en navegador headless (`e2e.smoke.cjs`).
 - **`sync/`** — Scripts locales de automatización (Python 3 + Node/Playwright):
   - `servidor.py`: puente local seguro solo en `127.0.0.1:4174` con token CSRF por sesión y allowlist de documentos.
   - `catalogo.py`, `importar_lotes.py`: clasificación y deduplicación por SHA-256 de archivos descargados.
@@ -78,72 +92,52 @@ Se ha diseñado deliberadamente con **0 dependencias de compilación en frontend
   - `revisar_goodnotes.py`, `revisar_wuolah.py`: indexación incremental de apuntes.
   - `test_catalogo.py`, `test_importar_lotes.py`: 12 tests unitarios (`unittest`).
 - **[AGENTS.md](AGENTS.md)** — Guía estructurada para que **una IA / agente** (o un desarrollador) clone el repo y lo configure automáticamente para otro estudiante.
-- **[SECURITY.md](SECURITY.md)** — Modelo de amenazas, políticas RLS, protección del servidor local y uso de Keychain.
+- **[SECURITY.md](SECURITY.md)** — Modelo de amenazas, inventario de datos guardados, políticas RLS, protección del servidor local y uso de Keychain.
 
 ---
 
-## Guía paso a paso para configurarlo para ti
+## Instalación y personalización (avanzado)
 
-### Opción A — Probarlo al instante (sin instalar nada)
-Abre https://uniovi-campus-hub-demo.vercel.app/. Entra directamente en **✨ Modo Demo** (1.º curso · 60 ECTS ficticios) y guarda tus cambios en el `localStorage` de tu navegador.
-
-### Opción B — Montar tu propia web personal en Vercel (gratis, en 5 minutos)
+### 1. Montar tu propia web personal en Vercel (gratis, en 5 minutos)
 1. **Haz Fork o clona el repositorio** (recomendado en un **repo privado** si vas a meter tus notas y horarios reales):
    ```bash
    git clone https://github.com/nunoescu/uniovi-campus-hub.git
    cd uniovi-campus-hub
    ```
-2. **Personaliza tus datos** (puedes hacerlo a mano o pedirle a un agente IA que lea [AGENTS.md](AGENTS.md)):
-   - `web/dist/data.js`: tus asignaturas, créditos, grupos (`CE/PA/TG/PL`) y baremos de evaluación (deben sumar 100 %).
-   - `web/dist/schedule-data.js`: las sesiones de tu horario.
-   - `web/dist/deadlines.js` y `web/dist/hub-core.js`: tus fechas de entregas y exámenes.
-   - `web/dist/index.html`: total de ECTS mostrados en la portada.
-3. **Pruébalo en local:**
+2. **Personaliza tus datos** (a mano o pidiéndole a un agente IA que siga [AGENTS.md](AGENTS.md)):
+   - `web/dist/data.js`: asignaturas, créditos, grupos (`CE/PA/TG/PL`) y baremos de evaluación (suma = 100 %).
+   - `web/dist/schedule-data.js`: sesiones de tu horario.
+   - `web/dist/deadlines.js` y `web/dist/hub-core.js`: fechas de entregas y exámenes.
+   - `web/dist/index.html`: total de ECTS mostrados en portada.
+3. **Pruébalo en local (`http://localhost:8080`) y despliégalo en Vercel** con **Root Directory** = `web`:
    ```bash
    npm run serve
-   # Abre http://localhost:8080
    ```
-4. **Despliégalo en Vercel:**
-   - Importa tu repositorio en [vercel.com](https://vercel.com), configura **Root Directory** = `web` y despliega.
 
-### Opción C — Activar sincronización en la nube entre móvil y ordenador (Supabase)
-1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
-2. Ejecuta el SQL de `web/supabase-setup.sql` en el *SQL Editor* de Supabase (crea la tabla y las 4 políticas RLS `SELECT/INSERT/UPDATE/DELETE`).
-3. Copia `web/dist/supabase-config.example.js` a `web/dist/supabase-config.js` (este archivo está en `.gitignore`) y rellena `url`, `anonKey` y `allowedEmail`.
+### 2. Activar sincronización en la nube entre móvil y ordenador (Supabase)
+1. Crea un proyecto gratuito en [supabase.com](https://supabase.com) y ejecuta `web/supabase-setup.sql` en el *SQL Editor*.
+2. Copia `web/dist/supabase-config.example.js` a `web/dist/supabase-config.js` (gitignored) y rellena `url`, `anonKey` y `allowedEmail`.
 
-### Opción D — Activar los scripts de autosincronización local (`sync/`)
-1. **Instala dependencias de Python y navegadores de Playwright (Chromium para Moodle + Firefox para Outlook):**
-   ```bash
-   python3 -m pip install -r sync/requirements.txt
-   npm install
-   npx playwright install chromium firefox
-   ```
-2. **Configura variables de entorno:**
-   ```bash
-   cp .env.example .env
-   # Edita .env con tus rutas locales y correo institucional
-   ```
-3. **Guarda tu contraseña de forma segura en macOS Keychain** *(recomendado; ver [SECURITY.md](SECURITY.md))*:
-   ```bash
-   security add-generic-password -U -s "uniovi-campus-hub" -a "tu-correo@uniovi.es" -w
-   ```
-4. **Arranca el puente local:**
-   ```bash
-   python3 sync/servidor.py
-   ```
+### 3. Activar los scripts de autosincronización local (`sync/`)
+```bash
+python3 -m pip install -r sync/requirements.txt
+npm install
+npx playwright install chromium firefox
+cp .env.example .env
+security add-generic-password -U -s "uniovi-campus-hub" -a "tu-correo@uniovi.es" -w
+python3 sync/servidor.py
+```
 
 ---
 
-## Tests, Linter y E2E
+## Calidad, Tests y Limitaciones
 
 ```bash
-# Comprobar sintaxis JS/Python y linter estático (ESLint 9)
-npm run check
-npm run lint
-
-# Ejecutar los 53 tests unitarios (41 web + 12 sync)
-npm test
-
-# Ejecutar el smoke test E2E real con Playwright (Chromium headless)
-npm run test:e2e
+npm run check      # Sintaxis de todos los archivos JS/CJS y Python
+npm run lint       # Análisis estático con ESLint 9
+npm test           # 53 tests unitarios (41 web en Node + 12 sync en Python)
+npm run test:e2e   # 6 recorridos E2E reales en Chromium headless (escritorio 1280x800 + móvil 390x844)
 ```
+
+- **Entornos verificados:** Chromium headless (Linux CI & macOS ARM64), Firefox de escritorio (macOS) y viewport móvil `390×844` sin desbordamiento horizontal, con contraste de paleta verificado automáticamente según **WCAG AA (≥ 4.5:1)**.
+- **Limitaciones conocidas:** los scrapers reales de Moodle/Outlook requieren sesión institucional válida en local y no se ejecutan en CI por privacidad.

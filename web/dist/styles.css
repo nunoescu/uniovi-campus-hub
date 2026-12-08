@@ -231,3 +231,11 @@ h1{font-size:30px;letter-spacing:-.8px}
 .agenda-item.is-strike .agenda-time{text-decoration:line-through;text-decoration-color:#DC2626;text-decoration-thickness:1.8px;color:#64748B!important}
 .day-strike-pill{position:absolute;top:5px;left:5px;background:#DC2626;color:#FFFFFF;font-size:9px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;padding:1px 6px;border-radius:999px;line-height:1.3;z-index:2;box-shadow:0 1px 3px rgba(220,38,38,0.3)}
 
+/* Keyboard Accessibility & Mobile Viewport Hardening */
+html,body{max-width:100%;overflow-x:clip}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #0066FF;outline-offset:2px}
+@media(max-width:760px){
+  .button,.icon-button{min-height:40px}
+  .calendar-viewport{overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+
